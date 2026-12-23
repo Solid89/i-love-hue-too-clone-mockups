@@ -87,3 +87,15 @@ textarea{height:96px;font-size:16px;resize:none}
 }
 @media(min-width:820px){.ph{display:none!important}}
 @media(prefers-reduced-motion:reduce){.pop,.reward{animation:none}}
+
+.trail{position:relative;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:66px;place-items:center}
+.trail svg{position:absolute;inset:0;z-index:0}
+.lv{position:relative;width:50px;height:50px;border-radius:50%;border:2px solid var(--line);background:var(--g);color:var(--sub);padding:0;font-size:18px}
+.lv.done{border-color:transparent}.lv.now{border:3px solid var(--ink);background:var(--ink);color:#fff;transform:scale(1.14)}
+.lv:disabled{cursor:default}.chap{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.tip{font-size:18px;line-height:1.35}.gone{display:none}
+@keyframes nudge{50%{transform:scale(.88)}}
+.nudge{transform-box:fill-box;transform-origin:center;animation:nudge 1.3s ease-in-out infinite}
+@media(max-width:819px){nav div{gap:2px}nav button{padding:0 3px;font-size:16px}.lvpic{height:min(34vh,300px)}main.play .side .push{margin-top:0}}
+@media(prefers-reduced-motion:reduce){.nudge{animation:none;stroke:var(--ink)!important;stroke-width:6}}
+@media(min-width:820px){.col>.hero.dt[data-go^='p:']{flex:none;min-height:0;height:260px}}
