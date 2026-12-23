@@ -2,7 +2,7 @@
 
 ## Madder
 
-A color sorting puzzle with a 60-level path that starts very easy, daily boards, four seasonal events, 46 pigments to collect, and a mixer for making boards.
+A color sorting puzzle with a 300-level path that starts very easy, an endless mode, daily boards, four seasonal events, 46 pigments to collect, and a mixer for making boards.
 Plain HTML, CSS and JavaScript with no build step, no accounts, no ads and no tracking.
 
 Put these files on any HTTPS host (GitHub Pages works). Open the link on a phone, add it to the Home Screen, and it runs offline.

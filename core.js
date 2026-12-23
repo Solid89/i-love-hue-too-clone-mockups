@@ -1,12 +1,17 @@
 // Game rules with no page code: colors, boards, daily puzzles, events, saved progress.
 const SIZES={quick:0,main:1,long:2};
-const SHAPE_NAMES={hat:'The hat',rhomb:'Rhombs',seed:'Sunflower',cairo:'Cairo',rose:'Rose'};
+const SHAPE_NAMES={hat:'The hat',rhomb:'Rhombs',seed:'Sunflower',cairo:'Cairo',rose:'Rose',brick:'Herringbone',scale:'Scales',floret:'Florets',spiral:'Spiral',glass:'Glass'};
 const SHAPE_NOTES={
   hat:'Every tile is the same shape, called the hat. It can cover a floor of any size and never fall into a repeating pattern.',
   rhomb:'Two diamonds, one wide and one narrow. Fitted together this way, they never settle into a repeating pattern.',
   seed:'The tiles spiral out the way seeds do in the head of a sunflower.',
   cairo:'Five-sided tiles, named after the paving on some streets in Cairo.',
-  rose:'Rings of kites that open out like petals from the center.'};
+  rose:'Rings of kites that open out like petals from the center.',
+  brick:'Bricks laid in a zigzag, the way old wooden floors often are.',
+  scale:'Rounded tiles that overlap in rows, like the scales of a fish.',
+  floret:'Five-sided petals, set six to a flower.',
+  spiral:'Curved tiles that wind out from a round center.',
+  glass:'No two tiles are alike, as in a stained glass window.'};
 const EVENTS=[
   {id:'green',name:'First Green',m:3,d:20,text:'Twelve boards for the first days of spring, from dark soil to blossom. Each one you finish colors a petal.',stops:['#2b3a33','#2f7d57','#8fbf4f','#f0df72','#f3a3b8'],gifts:['Sap green','Cobalt green','Aureolin']},
   {id:'noon',name:'High Noon',m:6,d:20,text:'Twelve boards for the longest days of the year, from noon to the last of the light. Each one you finish colors a petal.',stops:['#f6e27a','#f7a63a','#e8553a','#c23a7a','#3f3f9e'],gifts:['Cadmium yellow','Realgar','Cerulean']},
@@ -17,24 +22,60 @@ const pigIndex=(n)=>PIGMENTS.findIndex((p)=>p[0]===n);
 const EVENT_OF={}; EVENTS.forEach((e)=>e.gifts.forEach((g)=>{EVENT_OF[pigIndex(g)]=e;}));
 const STARTERS=['Rose madder','Gamboge','Ultramarine','Verdigris'].map(pigIndex);
 
-// ---- the level path: 60 levels in six chapters. Each entry is [layout, loose tiles]; every other tile is already right.
-// Layouts: 's5' is a strip of 5, 'g43' a grid 4 wide and 3 tall, 'hat0' a mosaic shape and its size.
+// ---- tile layouts
+const centers=new WeakMap();
+function centerOf(q){let A=0,X=0,Y=0;for(let i=0;i<q.length;i+=2){const j=(i+2)%q.length,c=q[i]*q[j+1]-q[j]*q[i+1];A+=c;X+=(q[i]+q[j])*c;Y+=(q[i+1]+q[j+1])*c;}return[X/(3*A),Y/(3*A)];}
+const plain={};
+function layout(k){ if(plain[k])return plain[k];const t=[];let w=1000,h;
+  if(k[0]==='s'){const n=+k.slice(1),s=60,x=(w-s)/n;h=Math.min(420,x*2.1);for(let i=0;i<n;i++)t.push([i*x,0,(i+1)*x,0,(i+1)*x+s,h/2,(i+1)*x,h,i*x,h,i*x+s,h/2]);}
+  else{const c=+k[1],r=+k[2],x=w/c;h=x*r;for(let j=0;j<r;j++)for(let i=0;i<c;i++)t.push([i*x,j*x,(i+1)*x,j*x,(i+1)*x,(j+1)*x,i*x,(j+1)*x]);}
+  return plain[k]={w,h,t};}
+function geo(shape,size){const S=size===undefined?layout(shape):SHAPES[shape][size];if(!centers.has(S)){const c=S.t.map(centerOf),X=c.map((p)=>p[0]),Y=c.map((p)=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);
+    const at=(u,v)=>{const x=x0+u*(x1-x0),y=y0+v*(y1-y0);let b=0;c.forEach((p,i)=>{if(Math.hypot(p[0]-x,p[1]-y)<Math.hypot(c[b][0]-x,c[b][1]-y))b=i;});return b;};
+    const spots=[[0,0],[1,0],[0,1],[1,1]];if(S.t.length>60)spots.push([.5,0],[.5,1],[0,.5],[1,.5]);
+    centers.set(S,{S,c,uv:c.map((p)=>[(p[0]-x0)/(x1-x0),y1-y0<1?0:(p[1]-y0)/(y1-y0)]),fix:[...new Set(spots.map((s)=>at(...s)))]});}
+  return centers.get(S);}
+
+// ---- the level path: 300 levels in twenty chapters of 15.
+// Each chapter: name, loose tiles at its start and end, how far apart its closest shades should be, and the mosaics it uses.
+// The mosaic it introduces comes first. Layouts: 's5' is a strip of 5, 'g43' a grid 4 wide and 3 tall, 'hat0' a mosaic and its size.
+const PER=15;
 const CHAPTERS=[
-  {name:'First colors',stops:['#f3b32a','#e4472f'],levels:[['s5',2],['s5',3],['s6',3],['s6',4],['s7',4],['s7',5],['s8',5],['s8',6],['s9',7],['s10',8]]},
-  {name:'Across and down',stops:['#e4472f','#cf3a68'],levels:[['g33',3],['g33',4],['g43',4],['g43',5],['g43',6],['g44',7],['g44',8],['g54',9],['g54',11],['g54',13]]},
-  {name:'New shapes',stops:['#cf3a68','#7a3f9c'],levels:[['cairo0',6],['hat0',7],['seed0',8],['rhomb0',9],['rose0',10],['hat0',12],['cairo0',14],['seed0',16],['rhomb0',18],['rose0',20]]},
-  {name:'Bigger boards',stops:['#7a3f9c','#3338ad'],levels:[['hat1',12],['cairo1',14],['seed1',16],['rose1',18],['rhomb1',20],['hat1',22],['cairo1',24],['seed1',26],['rose1',29],['rhomb1',32]]},
-  {name:'Fewer dots',stops:['#3338ad','#3b93c6'],levels:[['cairo1',30],['seed1',32],['rose1',34],['rhomb1',36],['hat2',38],['cairo1',40],['seed1',42],['hat2',44],['rose1',47],['rhomb1',50]]},
-  {name:'Fine shades',stops:['#3b93c6','#43a99a'],levels:[['hat2',46],['rose2',48],['cairo2',50],['seed2',53],['rhomb2',56],['rose2',60],['cairo2',64],['seed2',68],['cairo2',76],['rhomb2',82]]}];
-const LEVELS=CHAPTERS.flatMap((c)=>c.levels), LAST=LEVELS.length, LOCKS_UNTIL=20;
-const PATH_GIFTS=[3,10,15,20,25,30,35,40,45,50,55,60];
-const OPENS={shelf:3,mix:12,quick:25,event:30,main:40,long:50};
-const OPEN_TEXT={3:'Your shelf is open. The pigments you find are kept there.',12:'Mix is open. Make boards from your own pigments.',25:'Today is open, with a small new board every day.',30:'Seasonal events are open.',40:'The main daily board is open.',50:'The long daily board is open.'};
+  ['First colors',2,7,.1],['Across and down',3,10,.08],['Cairo',5,11,.062,['cairo']],['Sunflower',6,12,.056,['seed','cairo']],
+  ['Herringbone',7,14,.052,['brick','seed','cairo']],['The hat',8,15,.048,['hat','brick','seed']],['Rhombs',9,16,.045,['rhomb','hat','cairo','brick']],
+  ['Scales',10,17,.042,['scale','rhomb','seed','hat']],['Rose',11,19,.04,['rose','scale','brick','rhomb']],['Bigger boards',12,22,.036,['cairo','hat','seed','brick','scale'],1],
+  ['Florets',13,24,.033,['floret','rose','rhomb','brick'],1],['Wide open',15,26,.031,['hat','floret','scale','seed','cairo'],1],['Spiral',17,28,.029,['spiral','floret','rose','rhomb'],1],
+  ['Turning',19,31,.027,['brick','spiral','scale','seed','floret'],1],['Glass',21,34,.025,['glass','spiral','cairo','rhomb'],1],['Fewer dots',24,38,.024,['rose','glass','floret','brick','seed'],1],
+  ['Long roads',28,46,.022,['scale','rhomb','glass','spiral','hat'],2],['Hundreds of hues',34,54,.02,['floret','cairo','rose','brick','seed'],2],['Almost bare',40,64,.018,['glass','spiral','scale','rhomb','cairo'],2],['Fine shades',46,76,.016,['seed','floret','brick','glass','rhomb'],2]
+ ].map(([name,from,to,want,shapes,size=0],k)=>({name,from,to,want,shapes,size,stops:[k,k+1].map((x)=>['#f3b32a','#e4472f','#cf3a68','#7a3f9c','#3338ad','#3b93c6','#43a99a','#7db04f'][x%8])}));
+const LAST=CHAPTERS.length*PER, LOCKS_UNTIL=45;
+const STRIPS=['s5','s5','s6','s6','s6','s6','s7','s7','s7','s8','s7','s8','s8','s9','s9'],STRIP_LOOSE=[2,3,3,4,4,3,4,5,5,6,4,5,6,6,7];
+const GRIDS=['g33','g33','g43','g43','g43','g33','g43','g44','g44','g44','g43','g44','g54','g54','g54'];
+const roomFor=(shape,size)=>geo(shape,size).S.t.length-geo(shape,size).fix.length;
+// Levels climb within a chapter, with an easier one after every fifth.
+const LEVELS=CHAPTERS.flatMap((c,k)=>Array.from({length:PER},(_,i)=>{
+  const rest=i===5||i===10,t=i/(PER-1);let loose=Math.round((c.from+(c.to-c.from)*t)*(rest?.7:1)),lay;
+  if(k===0){lay=[STRIPS[i]];loose=STRIP_LOOSE[i];} else if(k===1) lay=[GRIDS[i]];
+  else{const n=c.shapes.length,shape=n===1||i<2||i%2===1&&n<5?c.shapes[0]:c.shapes[(n<5?1:0)+(n<5?(i>>1)%(n-1):i%n)];let size=c.size;
+    while(size<2&&roomFor(shape,size)<loose)size++;while(size>0&&!c.size&&roomFor(shape,size-1)>=loose)size--;lay=[shape,size];}
+  if(k===2&&i>1&&i%2===0)lay=[i<8?'g44':'g54']; // the first mosaic takes turns with grids
+  return{lay,loose:Math.max(2,loose),want:c.want*(rest?1.25:1),rest,ch:k};}));
+const NEW_SHAPES={};CHAPTERS.forEach((c,k)=>{if(k>1&&!CHAPTERS.slice(0,k).some((d)=>d.shapes&&d.shapes.includes(c.shapes[0])))NEW_SHAPES[c.shapes[0]]=k*PER+1;});
+const PATH_GIFTS=[3,...Array.from({length:LAST/PER},(_,i)=>(i+1)*PER)];
+const OPENS={shelf:3,mix:20,quick:45,event:75,main:120,long:180};
+const OPEN_TEXT={3:'Your shelf is open. The pigments you find are kept there.',20:'Mix is open. Make boards from your own pigments.',45:'Today is open, with a small new board every day.',75:'Seasonal events are open.',120:'The main daily board is open.',180:'The long daily board is open.',300:'Endless is open. There is always another board.'};
 const TIPS={1:'Two tiles are in the wrong place. Drag one onto the other so the colors change smoothly.',2:'Tiles with a dot are right and stay put. Sort the others.',3:'Stuck? Hold the peek button to see the finished board.',4:'As you drag, an outline shows which tile you will swap with.',5:'Find the tile closest to the dotted one, and work along from there.',
-  11:'Now colors change across and down. Look at the neighbors on every side.',13:'Start beside a dotted tile, where there is most to compare.',21:'New shapes, same idea. From here a tile no longer gets a dot when you place it right.',23:'Place the odd ones out first. The close shades get easier once they are gone.',31:'More tiles, but most are already right.',41:'Fewer dots to lean on. Sort by area first, then fine-tune.',51:'The last chapter. Try another background if two shades look alike.'};
+  6:'A lighter one. Every few levels there is a board to rest on.',16:'Now colors change across and down. Look at the neighbors on every side.',18:'Start beside a dotted tile, where there is most to compare.',31:'New shape, same idea: five-sided tiles.',34:'Place the odd ones out first. The close shades get easier once they are gone.',46:'From here a tile no longer gets a dot when you place it right.',
+  136:'More tiles from here, but many are already right.',226:'Fewer dots to lean on. Sort by area first, then fine-tune.',286:'The last chapter. Try another background if two shades look alike.'};
+for(const k in NEW_SHAPES)if(!TIPS[NEW_SHAPES[k]])TIPS[NEW_SHAPES[k]]='A new shape: '+SHAPE_NAMES[k].toLowerCase()+'.';
 const pathDone=(pl)=>{let n=0;while(n<LAST&&('p:'+(n+1))in pl.done)n++;return n;};
-const isOpen=(pl,k)=>!!pl.open||!(k in OPENS)||pathDone(pl)>=OPENS[k];
+const isOpen=(pl,k)=>!!pl.open||!!(pl.had&&pl.had[k])||!(k in OPENS)||pathDone(pl)>=OPENS[k];
 const tabOpen=(pl,t)=>isOpen(pl,t==='today'?'quick':t);
+const shapeOpen=(pl,s)=>['hat','rhomb','seed','cairo','rose'].includes(s)||!!pl.open||pathDone(pl)>=NEW_SHAPES[s];
+const endlessOpen=(pl)=>!!pl.open||pathDone(pl)>=LAST;
+// Version 2 stretched the path from 60 levels to 300. Players keep what the shorter path had opened for them.
+const OLD_OPENS={shelf:3,mix:12,quick:25,event:30,main:40,long:50};
+function upgrade(pl){if(pl.pv===2)return pl;const n=pathDone(pl);pl.had=pl.had||{};for(const k in OLD_OPENS)if(n>=OLD_OPENS[k])pl.had[k]=1;for(const id in pl.prog)if(id.startsWith('p:'))delete pl.prog[id];pl.endless=pl.endless||0;pl.pv=2;return pl;}
 const heroSize=(pl)=>isOpen(pl,'main')?'main':'quick';
 
 // ---- dates: plain "YYYY-MM-DD" keys from the phone's own calendar
@@ -60,25 +101,16 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 const ramp=(stops,t)=>{const x=Math.max(0,Math.min(1,t))*(stops.length-1),i=Math.min(stops.length-2,Math.floor(x));return mix(lab(stops[i]),lab(stops[i+1]),x-i);};
 
 // ---- boards
-const centers=new WeakMap();
-function centerOf(q){let A=0,X=0,Y=0;for(let i=0;i<q.length;i+=2){const j=(i+2)%q.length,c=q[i]*q[j+1]-q[j]*q[i+1];A+=c;X+=(q[i]+q[j])*c;Y+=(q[i+1]+q[j+1])*c;}return[X/(3*A),Y/(3*A)];}
-const plain={};
-function layout(k){ if(plain[k])return plain[k];const t=[];let w=1000,h;
-  if(k[0]==='s'){const n=+k.slice(1),s=60,x=(w-s)/n;h=Math.min(420,x*2.1);for(let i=0;i<n;i++)t.push([i*x,0,(i+1)*x,0,(i+1)*x+s,h/2,(i+1)*x,h,i*x,h,i*x+s,h/2]);}
-  else{const c=+k[1],r=+k[2],x=w/c;h=x*r;for(let j=0;j<r;j++)for(let i=0;i<c;i++)t.push([i*x,j*x,(i+1)*x,j*x,(i+1)*x,(j+1)*x,i*x,(j+1)*x]);}
-  return plain[k]={w,h,t};}
-function geo(shape,size){const S=size===undefined?layout(shape):SHAPES[shape][size];if(!centers.has(S)){const c=S.t.map(centerOf),X=c.map((p)=>p[0]),Y=c.map((p)=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);
-    const at=(u,v)=>{const x=x0+u*(x1-x0),y=y0+v*(y1-y0);let b=0;c.forEach((p,i)=>{if(Math.hypot(p[0]-x,p[1]-y)<Math.hypot(c[b][0]-x,c[b][1]-y))b=i;});return b;};
-    const spots=[[0,0],[1,0],[0,1],[1,1]];if(S.t.length>60)spots.push([.5,0],[.5,1],[0,.5],[1,.5]);
-    centers.set(S,{S,c,uv:c.map((p)=>[(p[0]-x0)/(x1-x0),y1-y0<1?0:(p[1]-y0)/(y1-y0)]),fix:[...new Set(spots.map((s)=>at(...s)))]});}
-  return centers.get(S);}
 function blend(g,L){return g.uv.map(([u,v])=>mix(mix(L[0],L[1],u),mix(L[2],L[3],u),v));}
 function closest(cols){let m=9;for(let i=0;i<cols.length;i++)for(let j=0;j<i;j++)m=Math.min(m,dist(cols[i],cols[j]));return m;}
 const SAME=.011; // colors nearer than this count as the same tile
-function dailyShapes(day){const r=rng('shapes'+Math.floor(day/5)),k=Object.keys(SHAPES);for(let i=4;i>0;i--){const j=Math.floor(r()*(i+1));[k[i],k[j]]=[k[j],k[i]];}const o=((day%5)+5)%5;return{main:k[o],quick:k[(o+2)%5],long:k[(o+3)%5]};}
+// From 27 December 2026 the daily boards use all ten shapes. Earlier days keep the boards they always had.
+const TEN_FROM=20814;
+function dailyShapes(day){if(day>=TEN_FROM){const r=rng('ten'+Math.floor((day-TEN_FROM)/10)),k=Object.keys(SHAPES);for(let i=9;i>0;i--){const j=Math.floor(r()*(i+1));[k[i],k[j]]=[k[j],k[i]];}const o=(day-TEN_FROM)%10;return{main:k[o],quick:k[(o+3)%10],long:k[(o+7)%10]};}
+  const r=rng('shapes'+Math.floor(day/5)),k=Object.keys(SHAPES).slice(0,5);for(let i=4;i>0;i--){const j=Math.floor(r()*(i+1));[k[i],k[j]]=[k[j],k[i]];}const o=((day%5)+5)%5;return{main:k[o],quick:k[(o+2)%5],long:k[(o+3)%5]};}
 const cache={};
 function board(id){ if(cache[id])return cache[id];
-  const a=id.split(':');if(a[0]==='p')return cache[id]=levelBoard(id,+a[1]);let shape,size,L,names=null,title,note;
+  const a=id.split(':');if(a[0]==='p')return cache[id]=levelBoard(id,+a[1]);if(a[0]==='n')return cache[id]=endlessBoard(id,+a[1]);let shape,size,L,names=null,title,note;
   if(a[0]==='d'){const day=dayNum(a[1]);shape=dailyShapes(day)[a[2]];size=SIZES[a[2]];const g=geo(shape,size);
     const usable=PIGMENTS.map((_,i)=>i).filter((i)=>!['Lamp black','Lead white'].includes(PIGMENTS[i][0]));let best=-1;
     for(let k=0;k<14;k++){const r=rng(id+'/'+k),pick=[];while(pick.length<4){const i=usable[Math.floor(r()*usable.length)];if(!pick.includes(i))pick.push(i);}
@@ -90,14 +122,19 @@ function board(id){ if(cache[id])return cache[id];
   }else{shape=a[1];size=+(a[3]??1);names=a[2].split(',').map(Number);L=names.map((i)=>lab(PIGMENTS[i][1]));title='Your board';note='Mixed from your own shelf.';}
   const g=geo(shape,size),labs=blend(g,L);
   return cache[id]={id,shape,size,geo:g,labs,cols:labs.map(hex),fix:g.fix,names,title,note,n:g.S.t.length};}
-function levelBoard(id,n){const[k,loose]=LEVELS[n-1],m=/^([a-z]+)(\d)$/.exec(k),mosaic=k[0]!=='g'&&m&&SHAPES[m[1]],g=mosaic?geo(m[1],+m[2]):geo(k),N=g.S.t.length,ends=[...new Set(k[0]==='s'&&!mosaic?[0,N-1]:g.fix)];
-  const ch=Math.floor((n-1)/10),want=[.1,.075,.045,.03,.024,.018][ch],usable=PIGMENTS.map((_,i)=>i).filter((i)=>!['Lamp black','Lead white'].includes(PIGMENTS[i][0]));let best=-1e9,out;
+function makeBoard(id,spec,more){const{lay,loose,want}=spec,g=geo(...lay),N=g.S.t.length,ends=[...new Set(lay[0][0]==='s'&&lay.length===1?[0,N-1]:g.fix)];
+  const usable=PIGMENTS.map((_,i)=>i).filter((i)=>!['Lamp black','Lead white'].includes(PIGMENTS[i][0]));let best=-1e9,out;
   for(let c=0;c<40;c++){const r=rng(id+'/'+c),pick=[];while(pick.length<4){const i=usable[Math.floor(r()*usable.length)];if(!pick.includes(i))pick.push(i);}
     const labs=blend(g,pick.map((i)=>lab(PIGMENTS[i][1]))),free=labs.map((_,i)=>i).filter((i)=>!ends.includes(i));
     for(let i=free.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[free[i],free[j]]=[free[j],free[i]];}
-    const mv=free.slice(0,loose),near=closest(mv.map((i)=>labs[i])),vivid=labs.reduce((s,c)=>s+Math.hypot(c[1],c[2]),0)/N,score=Math.min(near/want,1)+vivid*2-(n===1&&Math.abs(mv[0]-mv[1])<2?9:0);
+    const mv=free.slice(0,loose),near=closest(mv.map((i)=>labs[i])),vivid=labs.reduce((s,c)=>s+Math.hypot(c[1],c[2]),0)/N,score=Math.min(near/want,1)+vivid*2-(id==='p:1'&&Math.abs(mv[0]-mv[1])<2?9:0);
     if(score>best){best=score;out={labs,mv};}}
-  return{id,level:n,shape:k,geo:g,labs:out.labs,cols:out.labs.map(hex),fix:out.labs.map((_,i)=>i).filter((i)=>!out.mv.includes(i)),names:null,title:'Level '+n,note:CHAPTERS[ch].name,n:N,lock:n<=LOCKS_UNTIL,tip:TIPS[n]||''};}
+  return{id,geo:g,labs:out.labs,cols:out.labs.map(hex),fix:out.labs.map((_,i)=>i).filter((i)=>!out.mv.includes(i)),names:null,n:N,tip:'',...more};}
+const levelBoard=(id,n)=>makeBoard(id,LEVELS[n-1],{level:n,title:'Level '+n,note:CHAPTERS[LEVELS[n-1].ch].name,lock:n<=LOCKS_UNTIL,tip:TIPS[n]||''});
+// Endless: every board can be made from its number alone. Five steps up, then back to an easier one.
+function endlessSpec(n){const k=Object.keys(SHAPES),r=rng('order'+Math.floor((n-1)/10));for(let i=9;i>0;i--){const j=Math.floor(r()*(i+1));[k[i],k[j]]=[k[j],k[i]];}
+  const step=(n-1)%5,shape=k[(n-1)%10],size=step<2?1:2;return{lay:[shape,size],loose:Math.min([24,34,46,58,72][step],roomFor(shape,size)),want:[.026,.022,.02,.018,.016][step]};}
+const endlessBoard=(id,n)=>makeBoard(id,endlessSpec(n),{title:'Endless '+n,note:'Endless',endless:n});
 const inPlace=(b,p,i)=>p[i]===i||dist(b.labs[p[i]],b.labs[i])<SAME;
 const solved=(b,p)=>p.every((_,i)=>inPlace(b,p,i));
 function shuffled(b){const f=[];for(let i=0;i<b.n;i++)if(!b.fix.includes(i))f.push(i);let p;
@@ -114,12 +151,13 @@ const eventId=(ev,n)=>['e',ev.e.id,ev.year,n].join(':');
 
 // ---- saved progress
 const KEY='madder:v1';
-const newPlayer=(name,today)=>({name,since:today,found:Object.fromEntries(STARTERS.map((i)=>[i,''])),done:{},prog:{},mix:{shape:'seed',size:0,cs:[1,3,0,2].map((i)=>STARTERS[i])},bg:0});
+const newPlayer=(name,today)=>({name,pv:2,endless:0,since:today,found:Object.fromEntries(STARTERS.map((i)=>[i,''])),done:{},prog:{},mix:{shape:'seed',size:0,cs:[1,3,0,2].map((i)=>STARTERS[i])},bg:0});
 const eventCount=(pl,ev)=>{let c=0;for(let i=1;i<=12;i++)if(pl.done[eventId(ev,i)])c++;return c;};
 const hidden=(pl)=>PIGMENTS.map((_,i)=>i).filter((i)=>!(i in pl.found)&&!EVENT_OF[i]);
 function dailyGift(pl,seed){const h=hidden(pl);return h.length?h[Math.floor(rng('gift'+seed)()*h.length)]:-1;}
 // Records a finished board and returns the pigments it earned.
-function finish(pl,id,moves,today){const first=!(id in pl.done),got=[];if(first||moves<pl.done[id])pl.done[id]=moves;delete pl.prog[id];if(!first)return got;
+function finish(pl,id,moves,today){if(id.startsWith('n:')){const n=+id.slice(2),got=[];delete pl.prog[id];if(n>pl.endless){pl.endless=n;if(n%10===0){const i=dailyGift(pl,'endless'+n);if(i>=0){pl.found[i]=today;got.push(i);}}}return got;}
+  const first=!(id in pl.done),got=[];if(first||moves<pl.done[id])pl.done[id]=moves;delete pl.prog[id];if(!first)return got;
   const give=(i)=>{if(i>=0&&!(i in pl.found)){pl.found[i]=today;got.push(i);}},a=id.split(':');
   if(a[0]==='p'&&PATH_GIFTS.includes(+a[1]))give(dailyGift(pl,'path'+a[1]));
   if(a[0]==='d'){if(a[2]===heroSize(pl))give(dailyGift(pl,a[1]));if(['main','quick','long'].every((s)=>('d:'+a[1]+':'+s)in pl.done))give(dailyGift(pl,a[1]+'+'));}
@@ -127,16 +165,17 @@ function finish(pl,id,moves,today){const first=!(id in pl.done),got=[];if(first|
   return got;}
 function tidy(pl,today){const n=dayNum(today);for(const id in pl.prog){const a=id.split(':');if(a[0]==='d'&&dayNum(a[1])<n-7||a[0]==='x'&&n-(pl.prog[id].d||0)>30||a[0]==='e'&&+a[2]<+today.slice(0,4)-1)delete pl.prog[id];}}
 // Moving to another phone: a text code. Loading one adds to what is there and never removes anything.
-const packCode=(pl)=>'MADDER1.'+btoa(unescape(encodeURIComponent(JSON.stringify({name:pl.name,since:pl.since,open:!!pl.open,found:pl.found,done:pl.done,prog:pl.prog}))));
+const packCode=(pl)=>'MADDER1.'+btoa(unescape(encodeURIComponent(JSON.stringify({name:pl.name,since:pl.since,pv:pl.pv,had:pl.had,endless:pl.endless,open:!!pl.open,found:pl.found,done:pl.done,prog:pl.prog}))));
 function readCode(txt){const t=String(txt).replace(/\s+/g,'');if(!t.startsWith('MADDER1.'))throw Error('code');const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(8)))));
-  const day=/^\d{4}-\d\d-\d\d$/,idOk=/^(d:\d{4}-\d\d-\d\d:(quick|main|long)|e:(green|noon|harvest|night):\d{4}:([1-9]|1[0-2])|x:(hat|rhomb|seed|cairo|rose):\d+,\d+,\d+,\d+(:[02])?|p:([1-9]|[1-5]\d|60))$/,r={since:day.test(o.since)?o.since:null,open:o.open===undefined?Object.keys(o.done||{}).length>0:o.open===true,found:{},done:{},prog:{}};
+  const day=/^\d{4}-\d\d-\d\d$/,idOk=/^(d:\d{4}-\d\d-\d\d:(quick|main|long)|e:(green|noon|harvest|night):\d{4}:([1-9]|1[0-2])|x:(hat|rhomb|seed|cairo|rose|brick|scale|floret|spiral|glass):\d+,\d+,\d+,\d+(:[02])?|p:([1-9]|[1-9]\d|[12]\d\d|300)|n:[1-9]\d{0,4})$/,r={pv:o.pv===2?2:1,had:{},endless:Number.isInteger(o.endless)&&o.endless>0&&o.endless<1e5?o.endless:0,since:day.test(o.since)?o.since:null,open:o.open===undefined?Object.keys(o.done||{}).length>0:o.open===true,found:{},done:{},prog:{}};
   const ok=(id)=>idOk.test(id)&&(id[0]!=='x'||id.split(':')[2].split(',').every((i)=>+i<PIGMENTS.length));
   for(const k in o.found)if(/^\d+$/.test(k)&&PIGMENTS[k]&&(o.found[k]===''||day.test(o.found[k])))r.found[k]=o.found[k];
   for(const k in o.done)if(ok(k)&&Number.isInteger(o.done[k]))r.done[k]=o.done[k];
-  for(const k in o.prog){const q=o.prog[k];if(ok(k)&&q&&Array.isArray(q.p)){const b=board(k);if(q.p.length===b.n&&new Set(q.p).size===b.n&&q.p.every((v)=>Number.isInteger(v)&&v>=0&&v<b.n)&&b.fix.every((i)=>q.p[i]===i))r.prog[k]={p:q.p,m:q.m|0,d:q.d|0};}}
-  return r;}
-function mergeInto(pl,o){if(o.open)pl.open=true;const n0=Object.keys(pl.found).length;for(const k in o.found)if(!(k in pl.found)||(o.found[k]&&o.found[k]<pl.found[k]))pl.found[k]=o.found[k];
+  for(const k in OLD_OPENS)if(o.had&&o.had[k])r.had[k]=1;
+  for(const k in o.prog){const q=o.prog[k];if(!(r.pv!==2&&k.startsWith('p:'))&&ok(k)&&q&&Array.isArray(q.p)){const b=board(k);if(q.p.length===b.n&&new Set(q.p).size===b.n&&q.p.every((v)=>Number.isInteger(v)&&v>=0&&v<b.n)&&b.fix.every((i)=>q.p[i]===i))r.prog[k]={p:q.p,m:q.m|0,d:q.d|0};}}
+  return upgrade(r);}
+function mergeInto(pl,o){if(o.open)pl.open=true;pl.had={...pl.had,...o.had};pl.endless=Math.max(pl.endless||0,o.endless||0);const n0=Object.keys(pl.found).length;for(const k in o.found)if(!(k in pl.found)||(o.found[k]&&o.found[k]<pl.found[k]))pl.found[k]=o.found[k];
   for(const k in o.done)if(!(k in pl.done)||o.done[k]<pl.done[k])pl.done[k]=o.done[k];
   for(const k in o.prog)if(!(k in pl.done)&&(!pl.prog[k]||pl.prog[k].m<o.prog[k].m))pl.prog[k]=o.prog[k];
-  for(const k in pl.done)if(k in o.done)delete pl.prog[k];if(o.since&&o.since<pl.since)pl.since=o.since;return Object.keys(pl.found).length-n0;}
-if(typeof module!=='undefined')module.exports={PIGMENTS,SHAPES,EVENTS,board,closest,solved,shuffled,eventState,eventId,newPlayer,finish,packCode,readCode,mergeInto,dayKey,dayNum,numKey,dailyShapes,hidden,tidy,inPlace,EVENT_OF,LEVELS,LAST,CHAPTERS,pathDone,isOpen,tabOpen,OPENS,PATH_GIFTS,dist};
+  for(const k in pl.done)if(k in o.done)delete pl.prog[k];for(const k in pl.prog)if(k.startsWith('n:')&&+k.slice(2)<=pl.endless)delete pl.prog[k];if(o.since&&o.since<pl.since)pl.since=o.since;return Object.keys(pl.found).length-n0;}
+if(typeof module!=='undefined')module.exports={PIGMENTS,SHAPES,EVENTS,board,closest,solved,shuffled,eventState,eventId,newPlayer,finish,packCode,readCode,mergeInto,dayKey,dayNum,numKey,dailyShapes,hidden,tidy,inPlace,EVENT_OF,LEVELS,LAST,CHAPTERS,pathDone,isOpen,tabOpen,OPENS,PATH_GIFTS,dist,NEW_SHAPES,upgrade,shapeOpen,endlessOpen,endlessSpec,geo,PER};
