@@ -17,4 +17,4 @@ Font: Familjen Grotesk, under the license in `FONT-LICENSE.txt`.
 - Top level: the game itself.
 - `mockups/`: the first seven design screens. They were made for a Claude design canvas and need its runtime, so they do not open on their own.
 - `tools/`: `geo.py` makes the tile shapes, `data.py` writes `data.js`, `icon.js` draws the icons, and `build.py` writes the mockups. The Python scripts need numpy, scipy, shapely and python-sat.
-- `tests/`: `node tests/rules.js` checks the game rules. `node tests/path.js` checks that the levels get harder in order. `node tests/newplayer.js` plays the whole path as a new player. `node tests/e2e.js` plays the game in a browser, including offline. The last two need Playwright.
+- `tests/`: `node tests/rules.js` checks the game rules. `node tests/path.js` checks that the levels get harder in order. `node tests/newplayer.js` plays the whole path as a new player. `node tests/e2e.js` plays the game in a browser, including offline. `node tests/names.js` checks that pigment names fit on every screen size. All but `rules.js` and `path.js` need Playwright.
