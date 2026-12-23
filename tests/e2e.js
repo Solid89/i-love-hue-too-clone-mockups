@@ -11,9 +11,12 @@ async function phone(){const{defaultBrowserType,...d}=devices['iPhone 13'];const
  await nav(p,'today');await p.click('.btn[data-go]');await p.waitForSelector('#board svg');await p.screenshot({path:O+'ph-play.png'});await over(p,'ph play');
  const t=await p.evaluate(()=>{const f=playing.b.fix,c=(i)=>{const m=svg.getScreenCTM(),q=playing.b.geo.c[i],S=playing.b.geo.S,x=turn?S.h-q[1]:q[0],y=turn?q[0]:q[1];return[x*m.a+m.e,y*m.d+m.f]};const L=playing.p.map((_,i)=>i).filter(i=>!f.includes(i));const a=L[2],z=L[9];return{a,z,A:c(a),Z:c(z),F:c(f[0]),pa:playing.p[a],pz:playing.p[z]}});
  const cdp=await c.newCDPSession(p);const tch=(type,q)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:q?[{x:q[0],y:q[1]}]:[]});
- await tch('touchStart',t.A);await tch('touchMove',[(t.A[0]+t.Z[0])/2,(t.A[1]+t.Z[1])/2]);await p.screenshot({path:O+'ph-drag.png'});await tch('touchMove',t.Z);await tch('touchEnd');
+ await tch('touchStart',t.A);await tch('touchMove',[(t.A[0]+t.Z[0])/2,(t.A[1]+t.Z[1])/2]);await p.screenshot({path:O+'ph-drag.png'});await tch('touchMove',t.Z);ok('target is outlined',await p.evaluate(t=>drag.over===t.z&&document.querySelector('#aim').getAttribute('visibility')==='visible',t));await p.screenshot({path:O+'ph-drag.png'});await tch('touchEnd');
  ok('finger drag swaps',await p.evaluate(t=>playing.p[t.a]===t.pz&&playing.p[t.z]===t.pa&&playing.m===1,t));
- await p.touchscreen.tap(...t.A);await p.touchscreen.tap(...t.Z);ok('tap then tap swaps',await p.evaluate(t=>playing.p[t.a]===t.pa&&playing.m===2,t));
+ await p.touchscreen.tap(...t.A);await p.touchscreen.tap(...t.Z);ok('tapping does nothing by default',await p.evaluate(()=>playing.m===1&&sel===-1&&document.querySelector('#lift').getAttribute('visibility')==='hidden'));
+ await p.waitForTimeout(300);ok('slide leaves the board clean',await p.evaluate(()=>document.querySelectorAll('#board svg > polygon').length===playing.b.n+2&&polys.every(e=>!e.style.visibility)));
+ await p.click('[data-act=close]');await p.waitForTimeout(60);await nav(p,'you');await p.click('[data-tap="1"]');await p.screenshot({path:O+'ph-tap.png'});await nav(p,'today');await p.waitForTimeout(60);await p.click('.btn.fill');await p.waitForSelector('#board svg');
+ await p.touchscreen.tap(...t.A);await p.touchscreen.tap(...t.Z);ok('tap option swaps',await p.evaluate(t=>playing.p[t.a]===t.pa&&playing.m===2,t));
  await tch('touchStart',t.A);await tch('touchMove',t.F);await tch('touchEnd');ok('fixed tile refuses',await moves(p)===2);
  const pos=await p.evaluate(()=>playing.p.join());await p.waitForFunction(()=>navigator.serviceWorker.controller);
  return{c,p,pos}}

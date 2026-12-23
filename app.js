@@ -90,6 +90,7 @@ const VIEWS={
   frame('you',`<h1>${esc(pl.name)}</h1><p class="b">${n} board${n===1?'':'s'} finished, ${Object.keys(pl.found).length} of ${PIGMENTS.length} pigments found</p>${flash?`<p class="b msg" role="status">${esc(flash)}</p>`:''}
    ${canSave?'':'<p class="b">This browser is not letting Madder save. Turn off private browsing, or open it from your Home Screen.</p>'}
    ${standalone()?'':`<section class="note"><h2>Put Madder on your Home Screen</h2><p>${ios?'In Safari, tap Share, then Add to Home Screen. Open Madder from its new icon and play there: the icon keeps its own progress, separate from Safari.':'In Chrome, open the menu and tap Add to Home screen or Install app. Then open Madder from its new icon.'} After it has opened once, it works with no internet.</p>${installer?'<button class="btn fill" data-act="install">Install Madder</button>':''}</section>`}
+   <section class="note"><h2>Moving tiles</h2><div class="filters"><button class="btn sm" data-tap="0" aria-pressed="${!pl.tap}">Drag</button><button class="btn sm" data-tap="1" aria-pressed="${!!pl.tap}">Tap</button></div><p>${pl.tap?'Tap one tile, then another, to swap them. Dragging still works too.':'Drag a tile onto another to swap them.'}</p></section>
    <section class="note"><h2>Players on this device</h2><p>Each player has their own shelf and boards. Someone with their own phone doesn't need to be added here.</p>
    ${ids.map((k)=>`<button class="slot" data-player="${k}" aria-pressed="${k===store.cur}">${esc(store.players[k].name)}<span style="margin-left:auto;font-weight:400">${Object.keys(store.players[k].found).length} pigments</span></button>`).join('')}
    <label for="pname">Name</label><input id="pname" maxlength="24" autocomplete="off"><div class="two"><button class="btn sm" data-act="rename">Rename ${esc(pl.name)}</button><button class="btn sm" data-act="add">Add player</button></div></section>
@@ -99,7 +100,7 @@ const VIEWS={
 
  play(){ if(!playing) return go('path'); const pl=me(),b=playing.b; skin(['','g1','g2'][pl.bg]||''); const done=playing.done,got=playing.got;
   let side; if(done){ const next=nextBoard(); side=`<div class="col ${playing.fresh?'reward':''}">${got.length?got.map((i)=>`<div class="row"><div class="hat" style="width:92px;height:80px">${hat(PIGMENTS[i][1])}</div><div><h1>${PIGMENTS[i][0]}</h1></div></div><p>${PIGMENTS[i][3]}</p>`).join('')+`<p class="b">${got.length>1?'Both are':'It is'} on your shelf now.</p>`:`<h1>${playing.fresh?'Finished':b.title}</h1>`}<p>${playing.fresh?'Solved in '+playing.m+(playing.m===1?' move.':' moves.'):'Best: '+pl.done[b.id]+(pl.done[b.id]===1?' move.':' moves.')}</p>${playing.news.map((t)=>`<p class="b">${t}</p>`).join('')}</div><div class="col push">${next?`<button class="btn fill" data-go="${next[0]}">${next[1]}</button>`:got.length?'<button class="btn fill" data-nav="shelf">See your shelf</button>':''}<button class="btn" data-act="again">Play it again</button></div>`; }
-  else side=`<h1 class="dt">${b.title}</h1>${b.level?(b.tip?`<p class="b tip">${b.tip}</p>`:''):'<p class="dt">Drag a tile onto another to swap them, or tap one and then the other. Dotted tiles are already right.</p>'}<p class="b dt" id="mv"></p>
+  else side=`<h1 class="dt">${b.title}</h1>${b.level?(b.tip?`<p class="b tip">${b.tip}</p>`:''):`<p class="dt">${pl.tap?'Tap one tile, then another, to swap them.':'Drag a tile onto another to swap them.'} Dotted tiles are already right.</p>`}<p class="b dt" id="mv"></p>
    ${b.level&&b.level<3?'':`<div class="row sp push${b.level&&b.level<11?' gone':''}"><h2>Background</h2><div class="row" style="gap:18px;padding:4px 6px">${['Gray','Black','White'].map((t,i)=>`<button class="sw" data-bg="${i}" aria-label="${t} background" aria-pressed="${pl.bg===i}" style="background:${['#c9c9c9','#0d0d0d','#fff'][i]}"></button>`).join('')}</div></div>
    <div class="two" style="gap:10px"><button class="btn sm" id="peek">Hold to peek</button><button class="btn sm" data-act="place">Place one</button></div><button class="btn sm dt" data-act="again">Shuffle again</button>`}`;
   app.innerHTML=`<main class="play"><div class="row sp ph"><h2 style="font-size:24px">${b.title}</h2><b id="mv2"></b><button class="btn sm" data-act="close">Close</button></div><div class="board" id="board"></div><section class="col side"><button class="btn sm dt" style="align-self:flex-end" data-act="close">Close</button>${side}</section></main>`;
@@ -113,7 +114,7 @@ function nextBoard(){ const pl=me(),a=playing.b.id.split(':'); if(a[0]==='p'){ c
 let svg,polys=[],liftEl,turn=false,sel=-1,drag=null,peek=false;
 function drawBoard(){ const box=$('#board'); if(!box) return; const b=playing.b,S=b.geo.S,r=box.getBoundingClientRect(); if(!playing.pop) turn=Math.abs(S.w/S.h-1)>.05&&(S.w>S.h)!==(r.width>r.height);
   const w=turn?S.h:S.w,h=turn?S.w:S.h; sel=-1; drag=null; peek=false;
-  box.innerHTML=`<svg viewBox="-6 -6 ${w+12} ${h+12}" role="img" aria-label="Puzzle board with ${b.n} tiles">${S.t.map((q,i)=>`<polygon data-i="${i}" points="${pts(q,S,turn)}" stroke-width="1.5"/>`).join('')}<g id="dots" pointer-events="none"></g><polygon id="lift" pointer-events="none" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round" visibility="hidden"/></svg>`;
+  box.innerHTML=`<svg viewBox="-6 -6 ${w+12} ${h+12}" role="img" aria-label="Puzzle board with ${b.n} tiles">${S.t.map((q,i)=>`<polygon data-i="${i}" points="${pts(q,S,turn)}" stroke-width="1.5"/>`).join('')}<g id="dots" pointer-events="none"></g><polygon id="aim" pointer-events="none" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round" visibility="hidden"/><polygon id="lift" pointer-events="none" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round" visibility="hidden"/></svg>`;
   svg=box.firstChild; polys=[...svg.querySelectorAll('[data-i]')]; liftEl=$('#lift');
   svg.onpointerdown=down; svg.onpointermove=move; svg.onpointerup=up; svg.onpointercancel=()=>{ drag=null; paint(); }; const nudge=b.level<3&&!playing.done; dots(); if(nudge&&!playing.m) polys.forEach((e,i)=>{ if(!stuck(i)) e.classList.add('nudge'); }); paint();
   if(playing.pop){ playing.pop=false; const L=b.geo.c[playing.last||0]; polys.forEach((e,i)=>{ const c=b.geo.c[i]; e.style.animationDelay=Math.hypot(c[0]-L[0],c[1]-L[1])*.9+'ms'; e.classList.add('pop'); }); } }
@@ -124,12 +125,18 @@ function dots(){ const b=playing.b,S=b.geo.S; let s=''; if(!playing.done) for(le
 function paint(){ const b=playing.b,off=drag&&drag.moved?drag.i:-1,a=drag?drag.i:sel;
   polys.forEach((e,i)=>{ const c=i===off?'var(--g)':b.cols[peek?i:playing.p[i]]; if(e._c!==c){ e._c=c; e.style.fill=c; e.style.stroke=c; } });
   if(a>=0&&!peek&&!playing.done){ liftEl.setAttribute('points',polys[a].getAttribute('points')); liftEl.style.fill=b.cols[playing.p[a]]; liftEl.setAttribute('transform',`translate(${drag?drag.dx:0} ${drag?drag.dy:0})`); liftEl.setAttribute('visibility','visible'); } else liftEl.setAttribute('visibility','hidden');
+  const aim=$('#aim'),j=drag&&drag.moved?drag.over:-1; if(j>=0){ aim.setAttribute('points',polys[j].getAttribute('points')); aim.setAttribute('visibility','visible'); } else aim.setAttribute('visibility','hidden');
   for(const q of['#mv','#mv2']){ const m=$(q); if(m) m.textContent=playing.done?'':playing.m+(playing.m===1?' move':' moves'); } }
 function down(e){ if(playing.done||drag) return; const i=+(e.target.dataset.i??-1); if(i<0||stuck(i)) return; e.preventDefault(); try{ svg.setPointerCapture(e.pointerId); }catch(_){ }
-  const k=svg.getScreenCTM().a||1; drag={i,id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,k,moved:false}; paint(); }
-function move(e){ if(!drag||e.pointerId!==drag.id) return; const dx=e.clientX-drag.x,dy=e.clientY-drag.y; if(Math.hypot(dx,dy)>8) drag.moved=true; drag.dx=dx/drag.k; drag.dy=dy/drag.k; paint(); }
-function up(e){ if(!drag||e.pointerId!==drag.id) return; const d=drag; drag=null; if(!d.moved){ if(sel>=0&&sel!==d.i) return swap(sel,d.i); sel=sel===d.i?-1:d.i; return paint(); }
-  const t=document.elementFromPoint(e.clientX,e.clientY),j=t&&t.dataset&&t.dataset.i!==undefined?+t.dataset.i:-1; sel=-1; if(j>=0&&j!==d.i&&!stuck(j)) return swap(d.i,j); paint(); }
+  const k=svg.getScreenCTM().a||1; drag={i,over:-1,id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,k,moved:false}; paint(); }
+// The movable tile under the finger, or -1.
+function under(e,i){ const t=document.elementFromPoint(e.clientX,e.clientY),j=t&&t.dataset&&t.dataset.i!==undefined?+t.dataset.i:-1; return j>=0&&j!==i&&!stuck(j)?j:-1; }
+// Slides the other tile into the spot the dragged tile left.
+function slide(to,from){ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!polys[to].animate) return; const v=(i)=>{ const c=playing.b.geo.c[i],S=playing.b.geo.S; return turn?[S.h-c[1],c[0]]:c; },a=v(from),b=v(to),el=polys[to],g=el.cloneNode(); g.removeAttribute('data-i'); g.setAttribute('pointer-events','none'); svg.insertBefore(g,$('#dots')); el.style.visibility='hidden';
+  const end=()=>{ g.remove(); el.style.visibility=''; },an=g.animate([{transform:`translate(${a[0]-b[0]}px,${a[1]-b[1]}px)`},{transform:'none'}],{duration:220,easing:'ease-out'}); an.onfinish=an.oncancel=end; }
+function move(e){ if(!drag||e.pointerId!==drag.id) return; const dx=e.clientX-drag.x,dy=e.clientY-drag.y; if(Math.hypot(dx,dy)>8) drag.moved=true; drag.dx=dx/drag.k; drag.dy=dy/drag.k; drag.over=drag.moved?under(e,drag.i):-1; paint(); }
+function up(e){ if(!drag||e.pointerId!==drag.id) return; const d=drag; drag=null; if(!d.moved){ if(!me().tap) return paint(); if(sel>=0&&sel!==d.i) return swap(sel,d.i); sel=sel===d.i?-1:d.i; return paint(); }
+  const j=under(e,d.i); sel=-1; if(j>=0){ swap(d.i,j); if(!playing.done) slide(d.i,j); return; } paint(); }
 function swap(a,b){ const P=playing.p; [P[a],P[b]]=[P[b],P[a]]; playing.m++; playing.last=b; sel=-1; if(navigator.vibrate) try{ navigator.vibrate(8); }catch(_){ }
   const pl=me(),id=playing.b.id; if(solved(playing.b,P)){ playing.p=P.map((_,i)=>i); const was=pathDone(pl); playing.got=finish(pl,id,playing.m,today); const now=pathDone(pl); playing.news=now>was&&!pl.open&&OPEN_TEXT[now]?[OPEN_TEXT[now]]:[]; playing.done=playing.fresh=playing.pop=true; if(playing.got.length) shelfAt=playing.got[0]; save(); VIEWS.play(); return; }
   pl.prog[id]={p:P.slice(),m:playing.m,d:dayNum(today)}; save(); dots(); paint(); }
@@ -141,13 +148,14 @@ const view=()=>{ const v=location.hash.slice(1); const home=pathDone(me())<LAST|
 function render(){ const v=view(); if(v!=='play') playing=null; VIEWS[v](); }
 function go(v){ if(view()===v) render(); else location.hash=v; }
 function keep(){ const m=$('main'),y=m?m.scrollTop:0; render(); const n=$('main'); if(n) n.scrollTop=y; }
-app.addEventListener('click',(e)=>{ const t=e.target.closest('[data-nav],[data-go],[data-act],[data-pig],[data-group],[data-corner],[data-use],[data-shape],[data-size],[data-player],[data-bg],[data-petal]'); if(!t||t.disabled) return; const d=t.dataset,pl=me();
+app.addEventListener('click',(e)=>{ const t=e.target.closest('[data-nav],[data-go],[data-act],[data-pig],[data-group],[data-corner],[data-use],[data-shape],[data-size],[data-player],[data-bg],[data-tap],[data-petal]'); if(!t||t.disabled) return; const d=t.dataset,pl=me();
   if(d.nav){ if(d.nav==='shelf'&&!playing) shelfAt=null; go(d.nav); }
   else if(d.go){ const v=view(); if(v!=='play') from=v; openBoard(d.go); go('play'); }
   else if(d.petal){ const ev=eventState(today),n=+d.petal; if(ev.live&&n<=ev.open){ from='event'; openBoard(eventId(ev,n)); go('play'); } }
   else if(d.pig){ shelfAt=+d.pig; keep(); } else if(d.group){ shelfGroup=+d.group; keep(); }
   else if(d.corner){ corner=+d.corner; keep(); } else if(d.use){ pl.mix.cs[corner]=+d.use; save(); keep(); } else if(d.size){ pl.mix.size=+d.size; save(); keep(); } else if(d.shape){ pl.mix.shape=d.shape; save(); keep(); }
   else if(d.player){ store.cur=d.player; shelfAt=null; for(const k in preview) delete preview[k]; save(); keep(); }
+  else if(d.tap){ pl.tap=d.tap==='1'; save(); keep(); }
   else if(d.bg){ pl.bg=+d.bg; save(); render(); }
   else act(d.act,pl); });
 function act(a,pl){
