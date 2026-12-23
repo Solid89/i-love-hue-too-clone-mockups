@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Playing, phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.75}
+button:focus-visible,a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(.72)}100%{transform:scale(1)}}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop 700ms cubic-bezier(.3,0,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #c9c9c9; color: #161616; font-family: 'Familjen Grotesk', system-ui, sans-serif; -webkit-user-select: none; user-select: none">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: {{ground}}; color: {{ink}}; transition: background 250ms">
+<div style="position: absolute; left: 20px; right: 20px; top: 52px; display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.03em">The hat</h1><span style="font-size: 17px; font-weight: 600">{{moves}} moves</span><a href="PhoneToday.dc.html" style="height: 44px; display: flex; align-items: center; font-size: 17px; font-weight: 600; text-underline-offset: 5px">Close</a></div>
+<div style="position: absolute; left: 12px; top: 116px; width: 366px"><svg viewBox="{{vb}}" role="img" aria-label="Puzzle board" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{cancel}}" style="display: block; overflow: visible; touch-action: none; width: 366px; height: 464px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="32"><polygon data-i="{{t.i}}" class="{{t.cls}}" points="{{t.pts}}" fill="{{t.fill}}" stroke="{{t.line}}" stroke-width="1.5" onPointerDown="{{t.down}}" style="cursor: {{t.cur}}; animation-delay: {{t.delay}}"></polygon></sc-for>
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="4"><circle cx="{{d.x}}" cy="{{d.y}}" r="6" fill="#161616" pointer-events="none"></circle></sc-for>
+<sc-for list="{{lift}}" as="l" hint-placeholder-count="0"><polygon points="{{l.pts}}" fill="{{l.fill}}" stroke="{{ink}}" stroke-width="5" stroke-linejoin="round" transform="{{l.tf}}" pointer-events="none"></polygon></sc-for>
+</svg></div>
+<div style="position: absolute; left: 20px; right: 20px; bottom: 40px; height: 188px">
+<sc-if value="{{playing}}" hint-placeholder-val="{{true}}">
+<div style="height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px"><span style="font-size: 17px; font-weight: 600">Background</span><div style="display: flex; gap: 18px"><sc-for list="{{grounds}}" as="g" hint-placeholder-count="3"><button type="button" aria-label="{{g.name}} background" aria-pressed="{{g.on}}" onClick="{{g.pick}}" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: {{g.c}}; box-shadow: {{g.ring}}; cursor: pointer"></button></sc-for></div></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<button type="button" onPointerDown="{{peekOn}}" onPointerUp="{{peekOff}}" onPointerLeave="{{peekOff}}" onPointerCancel="{{peekOff}}" style="box-sizing: border-box; height: 52px; border: 2px solid {{ink}}; border-radius: 30px; background: transparent; color: {{ink}}; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; touch-action: none">Hold to peek</button>
+<button type="button" onClick="{{place}}" style="box-sizing: border-box; height: 52px; border: 2px solid {{ink}}; border-radius: 30px; background: transparent; color: {{ink}}; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; touch-action: none">Place one</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+<div style="height: 100%; display: flex; flex-direction: column; justify-content: space-between">
+<div style="display: flex; gap: 16px; align-items: center"><svg viewBox="-6 -6 412 301" aria-hidden="true" style="width: 92px; height: 92px; display: block; flex: none"><polygon points="100,115 0,58 33,0 167,0 200,58 300,0 400,58 367,115 300,115 300,231 200,289 167,231 100,231" fill="#3f5fb0"></polygon></svg><div><div style="font-size: 34px; line-height: 1; font-weight: 700; letter-spacing: -0.03em">Smalt</div><p style="margin: 6px 0 0; font-size: 16px; line-height: 1.35; color: {{sub}}">Cobalt-blue glass, ground to a powder. It is on your shelf now.</p></div></div>
+<button type="button" onClick="{{again}}" style="box-sizing: border-box; height: 52px; border: 2px solid {{ink}}; border-radius: 30px; background: transparent; color: {{ink}}; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; touch-action: none">Play it again</button>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  D = {"t":[{"p":"91,236 23,276 45,315 136,315 159,276 227,315 295,276 273,236 227,236 227,157 159,118 136,157 91,157","c":[159,236]},{"p":"91,394 23,433 45,472 136,472 159,433 227,472 295,433 273,394 227,394 227,315 159,276 136,315 91,315","c":[159,394]},{"p":"91,551 23,590 45,630 136,630 159,590 227,630 295,590 273,551 227,551 227,472 159,433 136,472 91,472","c":[159,551]},{"p":"91,866 23,827 0,866 45,945 91,945 91,1023 159,1063 182,1023 159,984 227,945 227,866 182,866 159,827","c":[125,925]},{"p":"227,787 159,827 182,866 273,866 295,827 364,866 432,827 409,787 364,787 364,709 295,669 273,709 227,709","c":[296,787]},{"p":"227,945 159,984 182,1023 273,1023 295,984 364,1023 432,984 409,945 364,945 364,866 295,827 273,866 227,866","c":[296,945]},{"p":"227,1102 159,1142 182,1181 273,1181 295,1142 364,1181 432,1142 409,1102 364,1102 364,1023 295,984 273,1023 227,1023","c":[296,1102]},{"p":"91,1181 91,1260 136,1260 182,1181 159,1142 227,1102 227,1023 182,1023 159,1063 91,1023 23,1063 45,1102 23,1142","c":[125,1122]},{"p":"227,157 227,236 273,236 318,157 295,118 364,79 364,0 318,0 295,39 227,0 159,39 182,79 159,118","c":[261,98]},{"p":"364,236 364,157 318,157 273,236 295,276 227,315 227,394 273,394 295,354 364,394 432,354 409,315 432,276","c":[330,295]},{"p":"500,472 432,433 409,472 455,551 500,551 500,630 568,669 591,630 568,590 636,551 636,472 591,472 568,433","c":[534,531]},{"p":"227,630 295,590 318,630 273,709 227,709 227,787 159,827 136,787 159,748 91,709 91,630 136,630 159,590","c":[193,689]},{"p":"364,709 364,787 409,787 455,709 432,669 500,630 500,551 455,551 432,590 364,551 295,590 318,630 295,669","c":[398,649]},{"p":"500,315 500,236 455,236 409,315 432,354 364,394 364,472 409,472 432,433 500,472 568,433 545,394 568,354","c":[466,374]},{"p":"636,394 568,433 591,472 682,472 705,433 773,472 841,433 818,394 773,394 773,315 705,276 682,315 636,315","c":[704,394]},{"p":"636,551 568,590 591,630 682,630 705,590 773,630 841,590 818,551 773,551 773,472 705,433 682,472 636,472","c":[704,551]},{"p":"500,787 500,709 455,709 409,787 432,827 364,866 364,945 409,945 432,905 500,945 568,905 545,866 568,827","c":[466,846]},{"p":"364,551 432,590 455,551 409,472 364,472 364,394 295,354 273,394 295,433 227,472 227,551 273,551 295,590","c":[330,492]},{"p":"636,1023 568,984 545,1023 591,1102 636,1102 636,1181 705,1220 727,1181 705,1142 773,1102 773,1023 727,1023 705,984","c":[671,1082]},{"p":"636,79 636,0 591,0 545,79 568,118 500,157 500,236 545,236 568,197 636,236 705,197 682,157 705,118","c":[602,138]},{"p":"500,157 568,118 545,79 455,79 432,118 364,79 295,118 318,157 364,157 364,236 432,276 455,236 500,236","c":[432,158]},{"p":"636,866 636,787 591,787 545,866 568,905 500,945 500,1023 545,1023 568,984 636,1023 705,984 682,945 705,905","c":[602,925]},{"p":"500,1102 568,1142 591,1102 545,1023 500,1023 500,945 432,905 409,945 432,984 364,1023 364,1102 409,1102 432,1142","c":[466,1043]},{"p":"636,236 705,197 727,236 682,315 636,315 636,394 568,433 545,394 568,354 500,315 500,236 545,236 568,197","c":[602,295]},{"p":"773,315 773,394 818,394 864,315 841,276 909,236 909,157 864,157 841,197 773,157 705,197 727,236 705,276","c":[807,256]},{"p":"636,709 705,669 682,630 591,630 568,669 500,630 432,669 455,709 500,709 500,787 568,827 591,787 636,787","c":[568,709]},{"p":"773,945 773,1023 727,1023 682,945 705,905 636,866 636,787 682,787 705,827 773,787 841,827 818,866 841,905","c":[739,886]},{"p":"909,394 909,315 864,315 818,394 841,433 773,472 773,551 818,551 841,512 909,551 977,512 955,472 977,433","c":[875,453]},{"p":"773,787 841,827 864,787 818,709 773,709 773,630 705,590 682,630 705,669 636,709 636,787 682,787 705,827","c":[739,728]},{"p":"909,1181 909,1260 864,1260 818,1181 841,1142 773,1102 773,1023 818,1023 841,1063 909,1023 977,1063 955,1102 977,1142","c":[875,1122]},{"p":"909,709 977,748 1000,709 955,630 909,630 909,551 841,512 818,551 841,590 773,630 773,709 818,709 841,748","c":[875,650]},{"p":"909,1023 977,1063 1000,1023 955,945 909,945 909,866 841,827 818,866 841,905 773,945 773,1023 818,1023 841,1063","c":[875,964]}],"fix":[8,24,7,29],"vb":"-6 -6 1012 1272","col":["#efa244","#ea9456","#e58563","#df6077","#c7697a","#be5c83","#b54e8b","#d9477f","#f2a12c","#e38b50","#bd6c6f","#dc766f","#c26e75","#d3795d","#be6263","#a85f75","#a75f86","#d57d65","#6749a0","#e77239","#ea883c","#875592","#955293","#d36e55","#cc5750","#a56280","#745194","#a6526c","#8a5786","#3338ad","#855182","#4f449f"]};
+  state = {p:[4,0,17,3,30,5,6,7,8,9,1,11,12,13,14,15,16,10,18,19,2,21,22,23,24,25,26,28,20,29,27,31],sel:-1,drag:null,moves:12,done:false,peek:false,last:0,bg:0};
+  B(){ return this.D; }
+  tiles(){ return this.B().t; }
+  start(p){ this.setState({p:p,sel:-1,drag:null,moves:0,done:false,peek:false}); }
+  mixed(k){ const B=this.B(),n=B.t.length,f=[]; for(let i=0;i<n;i++) if(!B.fix.includes(i)) f.push(i);
+    for(let i=f.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [f[i],f[j]]=[f[j],f[i]]; }
+    const c=f.slice(0,k||f.length),p=B.t.map((_,i)=>i); c.forEach((a,i)=>{ p[a]=c[(i+1)%c.length]; }); return p; }
+  swap(a,b){ if(a===b||a<0||b<0) return; const p=this.state.p.slice(); [p[a],p[b]]=[p[b],p[a]];
+    const done=p.every((v,i)=>v===i); this.setState({p:p,sel:-1,drag:null,moves:this.state.moves+1,done:done,last:b}); }
+  pt(e){ const s=e.currentTarget.ownerSVGElement||e.currentTarget,m=s.getScreenCTM().inverse(); return {x:e.clientX*m.a+m.e,y:e.clientY*m.d+m.f}; }
+  hit(e){ const el=document.elementFromPoint(e.clientX,e.clientY),v=el&&el.getAttribute&&el.getAttribute('data-i'); return v===null||v===undefined||v===false?-1:+v; }
+  down(i,e){ if(this.state.done||this.state.p===null||this.B().fix.includes(i)) return; const q=this.pt(e);
+    try{ e.currentTarget.setPointerCapture(e.pointerId); }catch(_){}
+    this.setState({drag:{i:i,x:q.x,y:q.y,dx:0,dy:0}}); }
+  move(e){ const d=this.state.drag; if(!d) return; const q=this.pt(e); this.setState({drag:{...d,dx:q.x-d.x,dy:q.y-d.y}}); }
+  up(e){ const d=this.state.drag; if(!d) return;
+    if(Math.hypot(d.dx,d.dy)<14){ const s=this.state.sel; if(s>=0&&s!==d.i) this.swap(s,d.i); else this.setState({drag:null,sel:s===d.i?-1:d.i}); return; }
+    const j=this.hit(e); if(j>=0&&j!==d.i&&!this.B().fix.includes(j)) this.swap(d.i,j); else this.setState({drag:null}); }
+  place(){ const p=this.state.p,i=p.findIndex((v,k)=>v!==k); if(i>=0) this.swap(p.indexOf(i),i); }
+  boardVals(ground){ const B=this.B(),s=this.state,p=s.p||B.t.map((_,i)=>i),d=s.drag,L=B.t[s.last||0].c;
+    const tiles=B.t.map((t,i)=>{ const c=B.col[s.peek?i:p[i]],off=d&&d.i===i&&Math.hypot(d.dx,d.dy)>=14;
+      return {i:i,pts:t.p,fill:off?ground:c,line:off?ground:c,down:(e)=>this.down(i,e),
+        cls:s.done?'pop':'',delay:(Math.hypot(t.c[0]-L[0],t.c[1]-L[1])*0.9)+'ms',cur:B.fix.includes(i)?'default':'grab'}; });
+    const a=d?d.i:s.sel, lift=(a>=0&&!s.peek&&!s.done)?[{pts:B.t[a].p,fill:B.col[p[a]],tf:'translate('+(d?d.dx:0)+' '+(d?d.dy:0)+')'}]:[];
+    return {tiles:tiles,lift:lift,dots:s.done?[]:B.fix.map((i)=>({x:B.t[i].c[0],y:B.t[i].c[1]})),vb:B.vb,move:(e)=>this.move(e),up:(e)=>this.up(e),cancel:()=>this.setState({drag:null})}; }
+  renderVals(){
+    const G=[['#c9c9c9','#161616','#454545','Gray'],['#0d0d0d','#ffffff','#bdbdbd','Black'],['#ffffff','#161616','#555555','White']],g=G[this.state.bg];
+    return {...this.boardVals(g[0]),ground:g[0],ink:g[1],sub:g[2],moves:this.state.moves,done:this.state.done,playing:!this.state.done,peeking:this.state.peek,
+      peekOn:()=>this.setState({peek:true,sel:-1,drag:null}),peekOff:()=>this.setState({peek:false}),
+      place:()=>this.place(),again:()=>this.start(this.mixed()),
+      grounds:G.map((x,i)=>({c:x[0],name:x[3],on:i===this.state.bg,ring:i===this.state.bg?'0 0 0 3px '+g[0]+', 0 0 0 6px '+g[1]:'0 0 0 1.5px #8a8a8a',pick:()=>this.setState({bg:i})}))};
+  }
+}
+</script>
+</body>
+</html>

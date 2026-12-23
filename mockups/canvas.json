@@ -1,0 +1,81 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T04:55:33Z"
+ },
+ "title": "Color puzzle game mockups",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1366,
+   "h": 1024,
+   "title": "Today",
+   "is_interactive": true
+  },
+  "Play.dc.html": {
+   "x": 1446,
+   "y": 0,
+   "w": 1366,
+   "h": 1024,
+   "title": "Playing",
+   "is_interactive": true
+  },
+  "Event.dc.html": {
+   "x": 2892,
+   "y": 0,
+   "w": 1366,
+   "h": 1024,
+   "title": "The Long Night",
+   "is_interactive": true
+  },
+  "Shelf.dc.html": {
+   "x": 0,
+   "y": 1144,
+   "w": 1366,
+   "h": 1024,
+   "title": "Shelf",
+   "is_interactive": true
+  },
+  "Mix.dc.html": {
+   "x": 1446,
+   "y": 1144,
+   "w": 1366,
+   "h": 1024,
+   "title": "Mix",
+   "is_interactive": true
+  },
+  "PhoneToday.dc.html": {
+   "x": 2892,
+   "y": 1144,
+   "w": 390,
+   "h": 844,
+   "title": "Today on a phone",
+   "is_interactive": true
+  },
+  "PhonePlay.dc.html": {
+   "x": 3362,
+   "y": 1144,
+   "w": 390,
+   "h": 844,
+   "title": "Playing on a phone",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Play.dc.html",
+  "Event.dc.html",
+  "Shelf.dc.html",
+  "Mix.dc.html",
+  "PhoneToday.dc.html",
+  "PhonePlay.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

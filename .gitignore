@@ -1,0 +1,6 @@
+__pycache__/
+node_modules/
+tests/output/
+.env*
+*.zip
+.DS_Store

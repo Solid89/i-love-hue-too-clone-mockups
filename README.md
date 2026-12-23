@@ -1,1 +1,20 @@
 # i-love-hue-too-clone-mockups
+
+## Madder
+
+A color sorting puzzle with daily boards, four seasonal events, 46 pigments to collect, and a mixer for making boards.
+Plain HTML, CSS and JavaScript with no build step, no accounts, no ads and no tracking.
+
+Put these files on any HTTPS host (GitHub Pages works). Open the link on a phone, add it to the Home Screen, and it runs offline.
+Progress is stored on each device. Use You > Copy my code to move it.
+
+When you change any file, also change VERSION in `sw.js` so phones pick up the update.
+
+Font: Familjen Grotesk, under the license in `FONT-LICENSE.txt`.
+
+## What is here
+
+- Top level: the game itself.
+- `mockups/`: the first seven design screens. They were made for a Claude design canvas and need its runtime, so they do not open on their own.
+- `tools/`: `geo.py` makes the tile shapes, `data.py` writes `data.js`, `icon.js` draws the icons, and `build.py` writes the mockups. The Python scripts need numpy, scipy, shapely and python-sat.
+- `tests/`: `node tests/rules.js` checks the game rules. `node tests/e2e.js` plays the game in a browser, including offline, and needs Playwright.

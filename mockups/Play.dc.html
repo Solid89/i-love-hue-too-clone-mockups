@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Playing, iPad</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.75}
+button:focus-visible,a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(.72)}100%{transform:scale(1)}}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop 700ms cubic-bezier(.3,0,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+</helmet>
+<div style="width: 1366px; height: 1024px; box-sizing: border-box; position: relative; overflow: hidden; background: #c9c9c9; color: #161616; font-family: 'Familjen Grotesk', system-ui, sans-serif; -webkit-user-select: none; user-select: none">
+<div style="position: absolute; left: 0; top: 0; width: 1366px; height: 1024px; background: {{ground}}; color: {{ink}}; transition: background 250ms">
+<div style="position: absolute; left: 44px; top: 80px; width: 990px"><svg viewBox="{{vb}}" role="img" aria-label="Puzzle board" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{cancel}}" style="display: block; overflow: visible; touch-action: none; width: 990px; height: 864px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="56"><polygon data-i="{{t.i}}" class="{{t.cls}}" points="{{t.pts}}" fill="{{t.fill}}" stroke="{{t.line}}" stroke-width="1.5" onPointerDown="{{t.down}}" style="cursor: {{t.cur}}; animation-delay: {{t.delay}}"></polygon></sc-for>
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="4"><circle cx="{{d.x}}" cy="{{d.y}}" r="6" fill="#161616" pointer-events="none"></circle></sc-for>
+<sc-for list="{{lift}}" as="l" hint-placeholder-count="0"><polygon points="{{l.pts}}" fill="{{l.fill}}" stroke="{{ink}}" stroke-width="5" stroke-linejoin="round" transform="{{l.tf}}" pointer-events="none"></polygon></sc-for>
+</svg></div>
+<aside style="position: absolute; right: 48px; top: 28px; bottom: 48px; width: 250px; display: flex; flex-direction: column">
+<a href="Main.dc.html" style="align-self: flex-end; height: 44px; display: flex; align-items: center; font-size: 20px; font-weight: 600; text-underline-offset: 6px">Close</a>
+<sc-if value="{{playing}}" hint-placeholder-val="{{true}}">
+<h1 style="margin: 44px 0 0; font-size: 52px; line-height: 1; font-weight: 700; letter-spacing: -0.04em">The hat</h1>
+<p style="margin: 16px 0 0; font-size: 20px; line-height: 1.4; color: {{sub}}">Drag a tile onto another to swap them, or tap one and then the other. Dotted tiles are already right.</p>
+<div style="margin-top: 32px; font-size: 20px; font-weight: 600">{{moves}} moves</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 18px; font-weight: 600">Background</div>
+<div style="display: flex; gap: 18px; margin-bottom: 26px"><sc-for list="{{grounds}}" as="g" hint-placeholder-count="3"><button type="button" aria-label="{{g.name}} background" aria-pressed="{{g.on}}" onClick="{{g.pick}}" style="width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: {{g.c}}; box-shadow: {{g.ring}}; cursor: pointer"></button></sc-for></div>
+<button type="button" onPointerDown="{{peekOn}}" onPointerUp="{{peekOff}}" onPointerLeave="{{peekOff}}" onPointerCancel="{{peekOff}}" style="box-sizing: border-box; height: 60px; border: 2px solid {{ink}}; border-radius: 30px; background: transparent; color: {{ink}}; font: inherit; font-size: 20px; font-weight: 600; cursor: pointer; touch-action: none">Hold to peek</button>
+<button type="button" onClick="{{place}}" style="box-sizing: border-box; height: 60px; border: 2px solid {{ink}}; border-radius: 30px; background: transparent; color: {{ink}}; font: inherit; font-size: 20px; font-weight: 600; cursor: pointer; touch-action: none">Place one for me</button>
+<button type="button" onClick="{{again}}" style="box-sizing: border-box; height: 60px; border: 2px solid {{ink}}; border-radius: 30px; background: transparent; color: {{ink}}; font: inherit; font-size: 20px; font-weight: 600; cursor: pointer; touch-action: none">Shuffle all</button>
+</div>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+<div style="margin-top: 56px"><svg viewBox="-6 -6 412 301" aria-hidden="true" style="width: 180px; height: 180px; display: block; "><polygon points="100,115 0,58 33,0 167,0 200,58 300,0 400,58 367,115 300,115 300,231 200,289 167,231 100,231" fill="#3f5fb0"></polygon></svg></div>
+<h1 style="margin: 24px 0 0; font-size: 64px; line-height: 1; font-weight: 700; letter-spacing: -0.04em">Smalt</h1>
+<p style="margin: 18px 0 0; font-size: 20px; line-height: 1.4; color: {{sub}}">Blue glass, colored with cobalt and ground to a powder. Painters used it when they could not afford ultramarine.</p>
+<p style="margin: 18px 0 0; font-size: 20px; line-height: 1.4; font-weight: 600">Solved in {{moves}} moves. It is on your shelf now.</p>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 14px">
+<a href="Shelf.dc.html" style="display: flex; align-items: center; justify-content: center; box-sizing: border-box; height: 60px; padding: 0 32px; border: 0; border-radius: 30px; background: #161616; color: #ffffff; font: inherit; font-size: 21px; font-weight: 600; text-decoration: none; cursor: pointer; background: {{ink}}; color: {{ground}}; padding: 0">See your shelf</a>
+<button type="button" onClick="{{again}}" style="box-sizing: border-box; height: 60px; border: 2px solid {{ink}}; border-radius: 30px; background: transparent; color: {{ink}}; font: inherit; font-size: 20px; font-weight: 600; cursor: pointer; touch-action: none">Play it again</button>
+</div>
+</sc-if>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1366, "height": 1024}}'>
+class Component extends DCLogic {
+  D = {"t":[{"p":"59,280 15,255 0,280 29,331 59,331 59,382 103,408 118,382 103,357 147,331 147,280 118,280 103,255","c":[81,318]},{"p":"59,688 15,662 0,688 29,739 59,739 59,790 103,815 118,790 103,764 147,739 147,688 118,688 103,662","c":[81,726]},{"p":"59,178 59,127 88,127 118,178 103,204 147,229 147,280 118,280 103,255 59,280 15,255 29,229 15,204","c":[81,216]},{"p":"147,331 103,357 118,382 176,382 191,357 235,382 279,357 265,331 235,331 235,280 191,255 176,280 147,280","c":[191,331]},{"p":"147,637 103,611 88,637 118,688 147,688 147,739 191,764 206,739 191,713 235,688 235,637 206,637 191,611","c":[169,675]},{"p":"235,76 191,51 176,76 206,127 235,127 235,178 279,204 294,178 279,153 324,127 324,76 294,76 279,51","c":[257,114]},{"p":"147,229 147,280 176,280 206,229 191,204 235,178 235,127 206,127 191,153 147,127 103,153 118,178 103,204","c":[169,191]},{"p":"147,535 147,484 118,484 88,535 103,560 59,586 59,637 88,637 103,611 147,637 191,611 176,586 191,560","c":[125,573]},{"p":"235,688 191,713 206,739 265,739 279,713 324,739 368,713 353,688 324,688 324,637 279,611 265,637 235,637","c":[279,688]},{"p":"235,790 191,815 206,841 265,841 279,815 324,841 368,815 353,790 324,790 324,739 279,713 265,739 235,739","c":[279,790]},{"p":"324,25 279,0 265,25 294,76 324,76 324,127 368,153 382,127 368,102 412,76 412,25 382,25 368,0","c":[346,63]},{"p":"147,127 191,153 206,127 176,76 147,76 147,25 103,0 88,25 103,51 59,76 59,127 88,127 103,153","c":[125,89]},{"p":"324,433 279,408 265,433 294,484 324,484 324,535 368,560 382,535 368,509 412,484 412,433 382,433 368,408","c":[346,471]},{"p":"147,433 191,408 176,382 118,382 103,408 59,382 15,408 29,433 59,433 59,484 103,509 118,484 147,484","c":[103,433]},{"p":"235,280 235,331 265,331 294,280 279,255 324,229 324,178 294,178 279,204 235,178 191,204 206,229 191,255","c":[257,242]},{"p":"235,586 235,637 206,637 176,586 191,560 147,535 147,484 176,484 191,509 235,484 279,509 265,535 279,560","c":[213,548]},{"p":"324,331 324,280 294,280 265,331 279,357 235,382 235,433 265,433 279,408 324,433 368,408 353,382 368,357","c":[302,369]},{"p":"412,382 368,408 353,382 382,331 412,331 412,280 456,255 471,280 456,306 500,331 500,382 471,382 456,408","c":[434,344]},{"p":"324,535 324,484 294,484 265,535 279,560 235,586 235,637 265,637 279,611 324,637 368,611 353,586 368,560","c":[302,573]},{"p":"235,484 279,509 294,484 265,433 235,433 235,382 191,357 176,382 191,408 147,433 147,484 176,484 191,509","c":[213,446]},{"p":"412,586 412,535 382,535 353,586 368,611 324,637 324,688 353,688 368,662 412,688 456,662 441,637 456,611","c":[390,624]},{"p":"500,739 456,713 441,739 471,790 500,790 500,841 544,866 559,841 544,815 588,790 588,739 559,739 544,713","c":[522,777]},{"p":"412,178 456,153 441,127 382,127 368,153 324,127 279,153 294,178 324,178 324,229 368,255 382,229 412,229","c":[368,178]},{"p":"588,178 544,204 529,178 559,127 588,127 588,76 632,51 647,76 632,102 676,127 676,178 647,178 632,204","c":[610,140]},{"p":"412,280 456,255 441,229 382,229 368,255 324,229 279,255 294,280 324,280 324,331 368,357 382,331 412,331","c":[368,280]},{"p":"500,127 500,178 529,178 559,127 544,102 588,76 588,25 559,25 544,51 500,25 456,51 471,76 456,102","c":[522,89]},{"p":"500,331 500,382 529,382 559,331 544,306 588,280 588,229 559,229 544,255 500,229 456,255 471,280 456,306","c":[522,293]},{"p":"500,637 500,586 471,586 441,637 456,662 412,688 412,739 441,739 456,713 500,739 544,713 529,688 544,662","c":[478,675]},{"p":"412,790 456,815 471,790 441,739 412,739 412,688 368,662 353,688 368,713 324,739 324,790 353,790 368,815","c":[390,752]},{"p":"588,382 588,331 559,331 529,382 544,408 500,433 500,484 529,484 544,458 588,484 632,458 618,433 632,408","c":[566,420]},{"p":"500,229 544,255 559,229 529,178 500,178 500,127 456,102 441,127 456,153 412,178 412,229 441,229 456,255","c":[478,191]},{"p":"676,433 632,408 647,382 706,382 721,408 765,382 809,408 794,433 765,433 765,484 721,509 706,484 676,484","c":[720,433]},{"p":"500,433 544,408 529,382 471,382 456,408 412,382 368,408 382,433 412,433 412,484 456,509 471,484 500,484","c":[456,433]},{"p":"500,535 544,509 529,484 471,484 456,509 412,484 368,509 382,535 412,535 412,586 456,611 471,586 500,586","c":[456,535]},{"p":"588,688 588,739 559,739 529,688 544,662 500,637 500,586 529,586 544,611 588,586 632,611 618,637 632,662","c":[566,650]},{"p":"676,127 676,178 706,178 735,127 721,102 765,76 765,25 735,25 721,51 676,25 632,51 647,76 632,102","c":[698,89]},{"p":"765,484 721,509 735,535 794,535 809,509 853,535 897,509 882,484 853,484 853,433 809,408 794,433 765,433","c":[809,484]},{"p":"676,637 676,586 647,586 618,637 632,662 588,688 588,739 618,739 632,713 676,739 721,713 706,688 721,662","c":[654,675]},{"p":"588,586 632,611 647,586 618,535 588,535 588,484 544,458 529,484 544,509 500,535 500,586 529,586 544,611","c":[566,548]},{"p":"765,178 765,127 735,127 706,178 721,204 676,229 676,280 706,280 721,255 765,280 809,255 794,229 809,204","c":[743,216]},{"p":"853,229 809,204 824,178 882,178 897,204 941,178 985,204 971,229 941,229 941,280 897,306 882,280 853,280","c":[897,229]},{"p":"676,229 721,204 706,178 647,178 632,204 588,178 544,204 559,229 588,229 588,280 632,306 647,280 676,280","c":[632,229]},{"p":"676,331 721,306 706,280 647,280 632,306 588,280 544,306 559,331 588,331 588,382 632,408 647,382 676,382","c":[632,331]},{"p":"765,688 765,637 735,637 706,688 721,713 676,739 676,790 706,790 721,764 765,790 809,764 794,739 809,713","c":[743,726]},{"p":"676,535 721,560 735,535 706,484 676,484 676,433 632,408 618,433 632,458 588,484 588,535 618,535 632,560","c":[654,497]},{"p":"676,841 721,866 735,841 706,790 676,790 676,739 632,713 618,739 632,764 588,790 588,841 618,841 632,866","c":[654,803]},{"p":"765,382 809,408 824,382 794,331 765,331 765,280 721,255 706,280 721,306 676,331 676,382 706,382 721,408","c":[743,344]},{"p":"765,586 809,560 794,535 735,535 721,560 676,535 632,560 647,586 676,586 676,637 721,662 735,637 765,637","c":[720,586]},{"p":"853,433 853,484 882,484 912,433 897,408 941,382 941,331 912,331 897,357 853,331 809,357 824,382 809,408","c":[875,395]},{"p":"853,739 853,790 824,790 794,739 809,713 765,688 765,637 794,637 809,662 853,637 897,662 882,688 897,713","c":[831,701]},{"p":"853,127 897,102 882,76 824,76 809,102 765,76 721,102 735,127 765,127 765,178 809,204 824,178 853,178","c":[809,127]},{"p":"853,331 897,357 912,331 882,280 853,280 853,229 809,204 794,229 809,255 765,280 765,331 794,331 809,357","c":[831,293]},{"p":"853,637 897,662 912,637 882,586 853,586 853,535 809,509 794,535 809,560 765,586 765,637 794,637 809,662","c":[831,599]},{"p":"941,178 985,204 1000,178 971,127 941,127 941,76 897,51 882,76 897,102 853,127 853,178 882,178 897,204","c":[919,140]},{"p":"941,586 985,611 1000,586 971,535 941,535 941,484 897,458 882,484 897,509 853,535 853,586 882,586 897,611","c":[919,548]},{"p":"941,790 985,815 1000,790 971,739 941,739 941,688 897,662 882,688 897,713 853,739 853,790 882,790 897,815","c":[919,752]}],"fix":[11,53,1,55],"vb":"-6 -6 1012 878","col":["#eb925a","#dc557b","#ef9f4c","#e1885f","#cf5d7d","#ed993c","#eb9a4a","#dc6c74","#bb5b85","#b34e8c","#f0942d","#f2ab33","#c56f75","#e58167","#e38c55","#d06d76","#d47c68","#cb7568","#c2677d","#d7796d","#af5f85","#864e98","#e3884c","#de7146","#d87f5e","#ea7d38","#ca7263","#9b588e","#a25390","#b36775","#dc7c50","#a05d7a","#bd6d74","#b0657f","#90588f","#e56838","#8c5683","#7e5295","#9f5f84","#c96158","#bd535b","#cd6c59","#bb676a","#664b9d","#9c5e81","#6947a1","#b05f6e","#83568d","#995577","#5b489e","#d95a44","#b35967","#715092","#d14d47","#704e8e","#403ea7"]};
+  state = {p:[0,1,49,3,16,2,5,48,8,9,6,11,12,13,14,15,35,21,18,19,4,7,22,23,24,17,26,32,28,29,30,31,10,33,34,36,25,20,38,39,40,41,42,43,44,45,46,47,27,37,50,51,52,53,54,55],sel:-1,drag:null,moves:12,done:false,peek:false,last:0,bg:0};
+  B(){ return this.D; }
+  tiles(){ return this.B().t; }
+  start(p){ this.setState({p:p,sel:-1,drag:null,moves:0,done:false,peek:false}); }
+  mixed(k){ const B=this.B(),n=B.t.length,f=[]; for(let i=0;i<n;i++) if(!B.fix.includes(i)) f.push(i);
+    for(let i=f.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [f[i],f[j]]=[f[j],f[i]]; }
+    const c=f.slice(0,k||f.length),p=B.t.map((_,i)=>i); c.forEach((a,i)=>{ p[a]=c[(i+1)%c.length]; }); return p; }
+  swap(a,b){ if(a===b||a<0||b<0) return; const p=this.state.p.slice(); [p[a],p[b]]=[p[b],p[a]];
+    const done=p.every((v,i)=>v===i); this.setState({p:p,sel:-1,drag:null,moves:this.state.moves+1,done:done,last:b}); }
+  pt(e){ const s=e.currentTarget.ownerSVGElement||e.currentTarget,m=s.getScreenCTM().inverse(); return {x:e.clientX*m.a+m.e,y:e.clientY*m.d+m.f}; }
+  hit(e){ const el=document.elementFromPoint(e.clientX,e.clientY),v=el&&el.getAttribute&&el.getAttribute('data-i'); return v===null||v===undefined||v===false?-1:+v; }
+  down(i,e){ if(this.state.done||this.state.p===null||this.B().fix.includes(i)) return; const q=this.pt(e);
+    try{ e.currentTarget.setPointerCapture(e.pointerId); }catch(_){}
+    this.setState({drag:{i:i,x:q.x,y:q.y,dx:0,dy:0}}); }
+  move(e){ const d=this.state.drag; if(!d) return; const q=this.pt(e); this.setState({drag:{...d,dx:q.x-d.x,dy:q.y-d.y}}); }
+  up(e){ const d=this.state.drag; if(!d) return;
+    if(Math.hypot(d.dx,d.dy)<14){ const s=this.state.sel; if(s>=0&&s!==d.i) this.swap(s,d.i); else this.setState({drag:null,sel:s===d.i?-1:d.i}); return; }
+    const j=this.hit(e); if(j>=0&&j!==d.i&&!this.B().fix.includes(j)) this.swap(d.i,j); else this.setState({drag:null}); }
+  place(){ const p=this.state.p,i=p.findIndex((v,k)=>v!==k); if(i>=0) this.swap(p.indexOf(i),i); }
+  boardVals(ground){ const B=this.B(),s=this.state,p=s.p||B.t.map((_,i)=>i),d=s.drag,L=B.t[s.last||0].c;
+    const tiles=B.t.map((t,i)=>{ const c=B.col[s.peek?i:p[i]],off=d&&d.i===i&&Math.hypot(d.dx,d.dy)>=14;
+      return {i:i,pts:t.p,fill:off?ground:c,line:off?ground:c,down:(e)=>this.down(i,e),
+        cls:s.done?'pop':'',delay:(Math.hypot(t.c[0]-L[0],t.c[1]-L[1])*0.9)+'ms',cur:B.fix.includes(i)?'default':'grab'}; });
+    const a=d?d.i:s.sel, lift=(a>=0&&!s.peek&&!s.done)?[{pts:B.t[a].p,fill:B.col[p[a]],tf:'translate('+(d?d.dx:0)+' '+(d?d.dy:0)+')'}]:[];
+    return {tiles:tiles,lift:lift,dots:s.done?[]:B.fix.map((i)=>({x:B.t[i].c[0],y:B.t[i].c[1]})),vb:B.vb,move:(e)=>this.move(e),up:(e)=>this.up(e),cancel:()=>this.setState({drag:null})}; }
+  renderVals(){
+    const G=[['#c9c9c9','#161616','#454545','Gray'],['#0d0d0d','#ffffff','#bdbdbd','Black'],['#ffffff','#161616','#555555','White']],g=G[this.state.bg];
+    return {...this.boardVals(g[0]),ground:g[0],ink:g[1],sub:g[2],moves:this.state.moves,done:this.state.done,playing:!this.state.done,peeking:this.state.peek,
+      peekOn:()=>this.setState({peek:true,sel:-1,drag:null}),peekOff:()=>this.setState({peek:false}),
+      place:()=>this.place(),again:()=>this.start(this.mixed()),
+      grounds:G.map((x,i)=>({c:x[0],name:x[3],on:i===this.state.bg,ring:i===this.state.bg?'0 0 0 3px '+g[0]+', 0 0 0 6px '+g[1]:'0 0 0 1.5px #8a8a8a',pick:()=>this.setState({bg:i})}))};
+  }
+}
+</script>
+</body>
+</html>
