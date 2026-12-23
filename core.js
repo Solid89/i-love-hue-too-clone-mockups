@@ -17,6 +17,7 @@ const EVENTS=[
   {id:'noon',name:'High Noon',m:6,d:20,text:'Twelve boards for the longest days of the year, from noon to the last of the light. Each one you finish colors a petal.',stops:['#f6e27a','#f7a63a','#e8553a','#c23a7a','#3f3f9e'],gifts:['Cadmium yellow','Realgar','Cerulean']},
   {id:'harvest',name:'Harvest',m:9,d:22,text:'Twelve boards for shorter days, from ripe grain to dusk. Each one you finish colors a petal.',stops:['#f0c04a','#dd7a2c','#b33a2a','#7a2440','#4a3a78'],gifts:['Raw sienna',"Dragon's blood",'Weld']},
   {id:'night',name:'The Long Night',m:12,d:21,text:'Twelve boards, starting on the longest night of the year. Each one you finish lights a petal, a little brighter than the last.',stops:['#1f2558','#55368f','#b64a7e','#ef7a50','#f7cc62'],gifts:['Lamp black','Egyptian blue','Orpiment']}];
+EVENTS.forEach((e)=>{e.twist={green:'mirror',noon:'single',harvest:'memory',night:'lantern'}[e.id];});
 const GIFT_AT=[4,8,12], EVENT_DAYS=14;
 const pigIndex=(n)=>PIGMENTS.findIndex((p)=>p[0]===n);
 const EVENT_OF={}; EVENTS.forEach((e)=>e.gifts.forEach((g)=>{EVENT_OF[pigIndex(g)]=e;}));
@@ -51,6 +52,12 @@ const CHAPTERS=[
 const LAST=CHAPTERS.length*PER, LOCKS_UNTIL=45;
 const STRIPS=['s5','s5','s6','s6','s6','s6','s7','s7','s7','s8','s7','s8','s8','s9','s9'],STRIP_LOOSE=[2,3,3,4,4,3,4,5,5,6,4,5,6,6,7];
 const GRIDS=['g33','g33','g43','g43','g43','g33','g43','g44','g44','g44','g43','g44','g54','g54','g54'];
+// Twists: now and then a board plays differently.
+const TWIST_ORDER=['memory','single','mirror','lantern'];
+const TWISTS={memory:{name:'Memory',tip:'A few colors here are out of place on purpose. Look closely, then put them back from memory.'},
+  mirror:{name:'Mirror',tip:'The two halves match, so most colors appear twice.'},
+  single:{name:'One pigment',tip:'One pigment all over, from pale to deep and from dull to vivid.'},
+  lantern:{name:'Lantern',tip:'Your finger carries the light. Slide it around to see.'}};
 const roomFor=(shape,size)=>geo(shape,size).S.t.length-geo(shape,size).fix.length;
 // Levels climb within a chapter, with an easier one after every fifth.
 const LEVELS=CHAPTERS.flatMap((c,k)=>Array.from({length:PER},(_,i)=>{
@@ -59,11 +66,14 @@ const LEVELS=CHAPTERS.flatMap((c,k)=>Array.from({length:PER},(_,i)=>{
   else{const n=c.shapes.length,shape=n===1||i<2||i%2===1&&n<5?c.shapes[0]:c.shapes[(n<5?1:0)+(n<5?(i>>1)%(n-1):i%n)];let size=c.size;
     while(size<2&&roomFor(shape,size)<loose)size++;while(size>0&&!c.size&&roomFor(shape,size-1)>=loose)size--;lay=[shape,size];}
   if(k===2&&i>1&&i%2===0)lay=[i<8?'g44':'g54']; // the first mosaic takes turns with grids
-  return{lay,loose:Math.max(2,loose),want:c.want*(rest?1.25:1),rest,ch:k};}));
+  const tw=k<2?null:i===7?TWIST_ORDER[(k-2)%4]:i===12&&k>5?TWIST_ORDER[k%4]:null;
+  if(tw==='memory'){loose=Math.min(9,4+Math.floor((k-2)/3));lay=k<6?['g44']:[lay[0],0];}
+  if(tw==='mirror'||tw==='single')loose=Math.min(loose,tw==='mirror'?24:30);
+  return{lay,loose:Math.max(2,loose),want:c.want*(rest?1.25:1),rest,ch:k,tw};}));
 const NEW_SHAPES={};CHAPTERS.forEach((c,k)=>{if(k>1&&!CHAPTERS.slice(0,k).some((d)=>d.shapes&&d.shapes.includes(c.shapes[0])))NEW_SHAPES[c.shapes[0]]=k*PER+1;});
 const PATH_GIFTS=[3,...Array.from({length:LAST/PER},(_,i)=>(i+1)*PER)];
 const OPENS={shelf:3,mix:20,quick:45,event:75,main:120,long:180};
-const OPEN_TEXT={3:'Your shelf is open. The pigments you find are kept there.',20:'Mix is open. Make boards from your own pigments.',45:'Today is open, with a small new board every day.',75:'Seasonal events are open.',120:'The main daily board is open.',180:'The long daily board is open.',300:'Endless is open. There is always another board.'};
+const OPEN_TEXT={3:'Your shelf is open. The pigments you find are kept there.',20:'Mix is open. Make boards from your own pigments.',45:'Today is open, with a small new board every day.',75:'Events are open. There is a small one every weekend and a big one each season.',120:'The main daily board is open.',180:'The long daily board is open.',300:'Endless is open. There is always another board.'};
 const TIPS={1:'Two tiles are in the wrong place. Drag one onto the other so the colors change smoothly.',2:'Tiles with a dot are right and stay put. Sort the others.',3:'Stuck? Hold the peek button to see the finished board.',4:'As you drag, an outline shows which tile you will swap with.',5:'Find the tile closest to the dotted one, and work along from there.',
   6:'A lighter one. Every few levels there is a board to rest on.',16:'Now colors change across and down. Look at the neighbors on every side.',18:'Start beside a dotted tile, where there is most to compare.',31:'New shape, same idea: five-sided tiles.',34:'Place the odd ones out first. The close shades get easier once they are gone.',46:'From here a tile no longer gets a dot when you place it right.',
   136:'More tiles from here, but many are already right.',226:'Fewer dots to lean on. Sort by area first, then fine-tune.',286:'The last chapter. Try another background if two shades look alike.'};
@@ -75,7 +85,7 @@ const shapeOpen=(pl,s)=>['hat','rhomb','seed','cairo','rose'].includes(s)||!!pl.
 const endlessOpen=(pl)=>!!pl.open||pathDone(pl)>=LAST;
 // Version 2 stretched the path from 60 levels to 300. Players keep what the shorter path had opened for them.
 const OLD_OPENS={shelf:3,mix:12,quick:25,event:30,main:40,long:50};
-function upgrade(pl){if(pl.pv===2)return pl;const n=pathDone(pl);pl.had=pl.had||{};for(const k in OLD_OPENS)if(n>=OLD_OPENS[k])pl.had[k]=1;for(const id in pl.prog)if(id.startsWith('p:'))delete pl.prog[id];pl.endless=pl.endless||0;pl.pv=2;return pl;}
+function upgrade(pl){pl.star=pl.star||{};pl.jar=pl.jar||0;if(pl.pv===2)return pl;const n=pathDone(pl);pl.had=pl.had||{};for(const k in OLD_OPENS)if(n>=OLD_OPENS[k])pl.had[k]=1;for(const id in pl.prog)if(id.startsWith('p:'))delete pl.prog[id];pl.endless=pl.endless||0;pl.pv=2;return pl;}
 const heroSize=(pl)=>isOpen(pl,'main')?'main':'quick';
 
 // ---- dates: plain "YYYY-MM-DD" keys from the phone's own calendar
@@ -117,25 +127,70 @@ function board(id){ if(cache[id])return cache[id];
       const l=pick.map((i)=>lab(PIGMENTS[i][1])),cols=blend(g,l),vivid=cols.reduce((s,c)=>s+Math.hypot(c[1],c[2]),0)/cols.length,score=Math.min(closest(cols),.022)+vivid*.12;
       if(score>best){best=score;L=l;names=pick;}}
     title=SHAPE_NAMES[shape];note=SHAPE_NOTES[shape];
+  }else if(a[0]==='w'){return cache[id]=weekendBoard(id,a[1],+a[2]);
   }else if(a[0]==='e'){const e=EVENTS.find((x)=>x.id===a[1]),n=+a[3],t=(n-1)/11;shape=['seed','rhomb','hat','rose','cairo'][n%5];size=n<9?(n%3===0?1:n<4?0:1):2;
     const sh=(c,d)=>[c[0]+d,c[1],c[2]];L=[sh(ramp(e.stops,t-.12),-.08),ramp(e.stops,t+.2),ramp(e.stops,t-.2),sh(ramp(e.stops,t+.1),.1)];title=(e.id==='night'?'Night ':'Day ')+n;note=e.name;
+    if(n%3===0){const g=geo(shape,size),r=rng(id),free=g.c.map((_,i)=>i).filter((i)=>!g.fix.includes(i));for(let i=free.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[free[i],free[j]]=[free[j],free[i]];}
+      const o=twisted(g,e.twist==='single'?[ramp(e.stops,t)]:L,free,e.twist,9);return cache[id]=pack(id,g,o,{title,note,tw:e.twist,tip:TWISTS[e.twist].tip});}
   }else{shape=a[1];size=+(a[3]??1);names=a[2].split(',').map(Number);L=names.map((i)=>lab(PIGMENTS[i][1]));title='Your board';note='Mixed from your own shelf.';}
   const g=geo(shape,size),labs=blend(g,L);
   return cache[id]={id,shape,size,geo:g,labs,cols:labs.map(hex),fix:g.fix,names,title,note,n:g.S.t.length};}
+// Orders tiles so that the first few are the easiest to tell apart. With strict, look-alike pairs are left out.
+function spread(labs,free,strict){const out=[];for(const th of strict?[.06,.045,.034,.028]:[.09,.06,.045,.034,.026,.018,.012,0])for(const i of free)if(!out.includes(i)&&out.every((j)=>{const d=dist(labs[i],labs[j]);return d>=th||strict&&d<SAME*.7;}))out.push(i);return out;}
+const inGamut=(c)=>{let q=c.slice();for(let i=0;i<30&&dist(lab(hex(q)),q)>.01;i++)q=[q[0],q[1]*.93,q[2]*.93];return q;};
+// Colors for a twisted board, and its loose tiles from easiest to hardest.
+function twisted(g,L,free,tw,cap){
+  if(tw==='mirror'){const labs=g.uv.map(([u,v])=>{const f=Math.abs(2*u-1);return mix(mix(L[0],L[1],f),mix(L[2],L[3],f),v);});return{labs,order:spread(labs,free,true)};}
+  if(tw==='single'){const[,a,b]=L[0],k=.17/Math.max(.05,Math.hypot(a,b)),c=(l,s)=>inGamut([l,a*k*s,b*k*s]),labs=blend(g,[c(.9,.12),c(.76,1),c(.36,.1),c(.44,.95)]);return{labs,order:spread(labs,free)};}
+  const labs=blend(g,L),order=spread(labs,free);if(tw!=='memory')return{labs,order};
+  const o=order.slice(0,cap),out=labs.slice(),s=Math.max(1,o.length>>1);o.forEach((x,i)=>{out[x]=labs[o[(i+s)%o.length]];});return{labs:out,order:o};}
+const pack=(id,g,o,more)=>({id,geo:g,labs:o.labs,cols:o.labs.map(hex),order:o.order,fix:o.labs.map((_,i)=>i).filter((i)=>!o.order.includes(i)),names:null,n:o.labs.length,lock:more.tw==='memory',...more});
+
+// ---- boards matched to the player: everyone gets the same colors and shape, with more tiles already placed for newer players
+const REACH={quick:1,main:1.25,long:1.6};
+function skill(pl){const n=pathDone(pl);if(pl.full||n>=LAST)return 1e9;return Math.max(...LEVELS.slice(Math.max(0,n-6),n+1).filter((l)=>!l.tw).map((l)=>l.loose));}
+const room=(b)=>b.n-b.fix.length;
+function looseFor(pl,id){const a=id.split(':'),b=board(id),k=a[0]==='d'?REACH[a[2]]:a[0]==='e'?.8+(a[3]-1)/11*.7:a[0]==='w'?[.8,1,1.25][a[2]-1]:a[0]==='x'?1.2:0;
+  return k?Math.min(room(b),Math.max(4,Math.round(skill(pl)*k*(b.tw==='memory'?.4:1)))):room(b);}
+function fitted(id,loose){const b=board(id);if(!(loose<room(b)))return b;const key=id+'/'+loose;if(cache[key])return cache[key];
+  if(!b.order){const r=rng('order'+id),f=b.labs.map((_,i)=>i).filter((i)=>!b.fix.includes(i));for(let i=f.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[f[i],f[j]]=[f[j],f[i]];}b.order=spread(b.labs,f);}
+  const mv=new Set(b.order.slice(0,loose));return cache[key]={...b,fix:b.labs.map((_,i)=>i).filter((i)=>!mv.has(i))};}
+// The board as this player sees it. One already begun keeps the size it began with.
+const myBoard=(pl,id)=>{const q=pl.prog[id];return fitted(id,q?q.l||1e9:looseFor(pl,id));};
+// Every shuffle can be sorted in one move fewer than its loose tiles. The target leaves some slack.
+const target=(b)=>{const n=room(b)-1;return n+Math.ceil(n*.4);};
+const fits=(b,p)=>Array.isArray(p)&&p.length===b.n&&b.fix.every((i)=>p[i]===i);
+
 function makeBoard(id,spec,more){const{lay,loose,want}=spec,g=geo(...lay),N=g.S.t.length,ends=[...new Set(lay[0][0]==='s'&&lay.length===1?[0,N-1]:g.fix)];
   const usable=PIGMENTS.map((_,i)=>i).filter((i)=>!['Lamp black','Lead white'].includes(PIGMENTS[i][0]));let best=-1e9,out;
+  if(spec.tw&&spec.tw!=='lantern'){for(let c=0;c<12;c++){const r=rng(id+'/t'+c),pick=[];while(pick.length<4){const i=usable[Math.floor(r()*usable.length)];if(!pick.includes(i))pick.push(i);}
+      const free=g.c.map((_,i)=>i).filter((i)=>!ends.includes(i));for(let i=free.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[free[i],free[j]]=[free[j],free[i]];}
+      const o=twisted(g,pick.map((i)=>lab(PIGMENTS[i][1])),free,spec.tw,loose);o.order=o.order.slice(0,loose);
+      const vivid=o.labs.reduce((s,c)=>s+Math.hypot(c[1],c[2]),0)/N,score=o.order.length/loose*3+(spec.tw==='mirror'?0:Math.min(closest(o.order.map((i)=>o.labs[i]))/want,1))+vivid*2;if(score>best){best=score;out=o;}}
+    return pack(id,g,out,{tw:spec.tw,...more,lock:more.lock||spec.tw==='memory'});}
   for(let c=0;c<40;c++){const r=rng(id+'/'+c),pick=[];while(pick.length<4){const i=usable[Math.floor(r()*usable.length)];if(!pick.includes(i))pick.push(i);}
     const labs=blend(g,pick.map((i)=>lab(PIGMENTS[i][1]))),free=labs.map((_,i)=>i).filter((i)=>!ends.includes(i));
     for(let i=free.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[free[i],free[j]]=[free[j],free[i]];}
     const mv=free.slice(0,loose),near=closest(mv.map((i)=>labs[i])),vivid=labs.reduce((s,c)=>s+Math.hypot(c[1],c[2]),0)/N,score=Math.min(near/want,1)+vivid*2-(id==='p:1'&&Math.abs(mv[0]-mv[1])<2?9:0);
     if(score>best){best=score;out={labs,mv};}}
-  return{id,geo:g,labs:out.labs,cols:out.labs.map(hex),fix:out.labs.map((_,i)=>i).filter((i)=>!out.mv.includes(i)),names:null,n:N,tip:'',...more};}
-const levelBoard=(id,n)=>makeBoard(id,LEVELS[n-1],{level:n,title:'Level '+n,note:CHAPTERS[LEVELS[n-1].ch].name,lock:n<=LOCKS_UNTIL,tip:TIPS[n]||''});
+  return{id,geo:g,labs:out.labs,cols:out.labs.map(hex),fix:out.labs.map((_,i)=>i).filter((i)=>!out.mv.includes(i)),names:null,n:N,tip:'',tw:spec.tw,...more};}
+const levelBoard=(id,n)=>makeBoard(id,LEVELS[n-1],{level:n,title:'Level '+n,note:CHAPTERS[LEVELS[n-1].ch].name,lock:n<=LOCKS_UNTIL,tip:TIPS[n]||(LEVELS[n-1].tw?TWISTS[LEVELS[n-1].tw].tip:'')});
 // Endless: every board can be made from its number alone. Five steps up, then back to an easier one.
 function endlessSpec(n){const k=Object.keys(SHAPES),r=rng('order'+Math.floor((n-1)/10));for(let i=9;i>0;i--){const j=Math.floor(r()*(i+1));[k[i],k[j]]=[k[j],k[i]];}
   const step=(n-1)%5,shape=k[(n-1)%10],size=step<2?1:2;return{lay:[shape,size],loose:Math.min([24,34,46,58,72][step],roomFor(shape,size)),want:[.026,.022,.02,.018,.016][step]};}
 const endlessBoard=(id,n)=>makeBoard(id,endlessSpec(n),{title:'Endless '+n,note:'Endless',endless:n});
+// Weekend: three boards every Saturday and Sunday, with one twist for all three.
+const saturday=(n)=>n-((n+5)%7);
+function weekendState(today){const n=dayNum(today),s=saturday(n),live=n-s<2,sat=live?s:s+7;return{live,sat:numKey(sat),sun:numKey(sat+1),tw:weekendTwist(sat)};}
+const weekendTwist=(sat)=>TWIST_ORDER[Math.floor((sat-2)/7)%4];
+const weekendId=(w,n)=>'w:'+w.sat+':'+n;
+const weekendCount=(pl,w)=>[1,2,3].filter((n)=>weekendId(w,n)in pl.done).length;
+function weekendBoard(id,key,n){const tw=weekendTwist(dayNum(key)),k=Object.keys(SHAPES),r0=rng('week'+key);for(let i=9;i>0;i--){const j=Math.floor(r0()*(i+1));[k[i],k[j]]=[k[j],k[i]];}
+  const g=geo(k[n],n===1||tw==='memory'?0:1),b=makeBoard(id,{lay:[k[n],n===1||tw==='memory'?0:1],loose:tw==='memory'?[5,7,9][n-1]:g.S.t.length-g.fix.length,want:.03,tw},{});
+  return{...b,lock:tw==='memory',title:'Weekend '+n,note:'Weekend: '+TWISTS[tw].name,tip:TWISTS[tw].tip};}
 const inPlace=(b,p,i)=>p[i]===i||dist(b.labs[p[i]],b.labs[i])<SAME;
+// The swap that puts one more tile right: [from, to]. Prefers a misplaced twin over breaking a finished spot.
+function helpMove(b,p){const i=p.findIndex((_,k)=>!inPlace(b,p,k));if(i<0)return null;const k=p.findIndex((t,j)=>j!==i&&!inPlace(b,p,j)&&dist(b.labs[t],b.labs[i])<SAME);return[k<0?p.indexOf(i):k,i];}
 const solved=(b,p)=>p.every((_,i)=>inPlace(b,p,i));
 function shuffled(b){const f=[];for(let i=0;i<b.n;i++)if(!b.fix.includes(i))f.push(i);let p;
   do{const s=f.slice();for(let i=s.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]];}p=Array.from({length:b.n},(_,i)=>i);s.forEach((x,i)=>{p[x]=s[(i+1)%s.length];});}while(solved(b,p)&&f.some((i)=>dist(b.labs[i],b.labs[f[0]])>=SAME));
@@ -151,31 +206,63 @@ const eventId=(ev,n)=>['e',ev.e.id,ev.year,n].join(':');
 
 // ---- saved progress
 const KEY='madder:v1';
-const newPlayer=(name,today)=>({name,pv:2,endless:0,since:today,found:Object.fromEntries(STARTERS.map((i)=>[i,''])),done:{},prog:{},mix:{shape:'seed',size:0,cs:[1,3,0,2].map((i)=>STARTERS[i])},bg:0});
+const newPlayer=(name,today)=>({name,pv:2,endless:0,jar:0,star:{},since:today,found:Object.fromEntries(STARTERS.map((i)=>[i,''])),done:{},prog:{},mix:{shape:'seed',size:0,cs:[1,3,0,2].map((i)=>STARTERS[i])},bg:0});
 const eventCount=(pl,ev)=>{let c=0;for(let i=1;i<=12;i++)if(pl.done[eventId(ev,i)])c++;return c;};
 const hidden=(pl)=>PIGMENTS.map((_,i)=>i).filter((i)=>!(i in pl.found)&&!EVENT_OF[i]);
 function dailyGift(pl,seed){const h=hidden(pl);return h.length?h[Math.floor(rng('gift'+seed)()*h.length)]:-1;}
+// The path's pigments are held back for it, so the last one is found at level 300. Everything else fills the jar.
+const JAR=6;
+const stopsLeft=(pl)=>PATH_GIFTS.filter((n)=>!(('p:'+n)in pl.done)).length;
+const spare=(pl)=>hidden(pl).length-stopsLeft(pl);
+// With fewer pigments left than gift levels, the gifts are spread out evenly.
+const giftDue=(left,stops)=>{if(left<1)return false;const c=Math.ceil(stops/left);return c===1||stops%c===1;};
+function nextGift(pl){let left=hidden(pl).length,stops=stopsLeft(pl);for(const n of PATH_GIFTS){if(('p:'+n)in pl.done)continue;if(giftDue(left,stops))return n;stops--;}return 0;}
 // Records a finished board and returns the pigments it earned.
-function finish(pl,id,moves,today){if(id.startsWith('n:')){const n=+id.slice(2),got=[];delete pl.prog[id];if(n>pl.endless){pl.endless=n;if(n%10===0){const i=dailyGift(pl,'endless'+n);if(i>=0){pl.found[i]=today;got.push(i);}}}return got;}
-  const first=!(id in pl.done),got=[];if(first||moves<pl.done[id])pl.done[id]=moves;delete pl.prog[id];if(!first)return got;
-  const give=(i)=>{if(i>=0&&!(i in pl.found)){pl.found[i]=today;got.push(i);}},a=id.split(':');
-  if(a[0]==='p'&&PATH_GIFTS.includes(+a[1]))give(dailyGift(pl,'path'+a[1]));
-  if(a[0]==='d'){if(a[2]===heroSize(pl))give(dailyGift(pl,a[1]));if(['main','quick','long'].every((s)=>('d:'+a[1]+':'+s)in pl.done))give(dailyGift(pl,a[1]+'+'));}
+function finish(pl,id,moves,today,star){const a=id.split(':'),got=[],stops=stopsLeft(pl);delete pl.prog[id];if(star)pl.star[id]=1;
+  let first;if(a[0]==='n'){first=+a[1]>pl.endless;if(first)pl.endless=+a[1];}else{first=!(id in pl.done);if(first||moves<pl.done[id])pl.done[id]=moves;}
+  if(!first)return got;
+  const give=(i)=>{if(i>=0&&!(i in pl.found)){pl.found[i]=today;got.push(i);}};
+  if(a[0]==='p'&&PATH_GIFTS.includes(+a[1])&&giftDue(hidden(pl).length,stops))give(dailyGift(pl,'path'+a[1]));
+  if('dwn'.includes(a[0])&&spare(pl)>0){pl.jar++;if(pl.jar>=JAR){pl.jar=0;give(dailyGift(pl,id));}}
   if(a[0]==='e'){const ev={e:EVENTS.find((x)=>x.id===a[1]),year:a[2]},c=eventCount(pl,ev);GIFT_AT.forEach((n,k)=>{if(c>=n)give(pigIndex(ev.e.gifts[k]));});}
   return got;}
-function tidy(pl,today){const n=dayNum(today);for(const id in pl.prog){const a=id.split(':');if(a[0]==='d'&&dayNum(a[1])<n-7||a[0]==='x'&&n-(pl.prog[id].d||0)>30||a[0]==='e'&&+a[2]<+today.slice(0,4)-1)delete pl.prog[id];}}
+
+// ---- things to earn: sets of pigments open backgrounds, weekends open finishes, endless opens the last few backgrounds
+const SETS=[
+  {name:'From the ground',text:'Earth, dug up and washed.',has:['Red ochre','Yellow ochre','Raw umber','Burnt sienna','Green earth','Venetian red']},
+  {name:'The dye pot',text:'Colors from roots, leaves, insects and sea snails.',has:['Rose madder','Carmine','Indigo','Tyrian purple']},
+  {name:'Ground stone',text:'Bright minerals, crushed to powder.',has:['Vermilion','Malachite','Azurite','Ultramarine']},
+  {name:'Handle with care',text:'Beautiful and poisonous.',has:['Red lead','Naples yellow',"Scheele's green",'Lead white']},
+  {name:'Cobalt',text:'One metal, very different colors.',has:['Smalt','Cobalt blue','Cobalt violet']},
+  {name:'Old workshops',text:'Made by hand, long before chemistry had a name.',has:['Verdigris','Maya blue','Han purple']},
+  {name:'From the lab',text:'Colors that chemists made, some of them by accident.',has:['Prussian blue','Viridian','Manganese violet','Quinacridone','YInMn blue','Cadmium red']},
+  {name:'The paint box',text:'Good company for any other color.',has:["Potter's pink",'Lead-tin yellow','Gamboge','Chromium oxide']},
+  {name:'Four seasons',text:'All twelve pigments from the seasonal events.',has:EVENTS.flatMap((e)=>e.gifts)}].map((s)=>({...s,has:s.has.map(pigIndex)}));
+const setDone=(pl,k)=>SETS[k].has.every((i)=>i in pl.found);
+const BGS=[['Gray','#c9c9c9'],['Black','#0d0d0d'],['White','#ffffff'],
+  ['Clay','#d6c6b4',{set:0}],['Linen','#e9e0cf',{set:1}],['Slate','#383f46',{set:2}],['Bottle','#17322b',{set:3}],['Midnight','#171f3b',{set:4}],['Terracotta','#4b2d26',{set:5}],['Fog','#b9c2c9',{set:6}],['Parchment','#efe7cd',{set:7}],['Plum','#2f1d36',{set:8}],
+  ['Moss','#2c3522',{endless:10}],['Mist','#cfd8d2',{endless:25}],['Dusk','#3b3350',{endless:50}],['Blush','#e6d2ce',{endless:100}]];
+const bgOpen=(pl,i)=>{const n=BGS[i]&&BGS[i][2];return !!BGS[i]&&(!n||(n.set!==undefined?setDone(pl,n.set):pl.endless>=n.endless));};
+const FINISHES=[['Ripple',0],['Sweep',1],['Bloom',3],['Turn',6]];
+function weekendsDone(pl){const c={};for(const id in pl.done)if(id[0]==='w'){const k=id.split(':')[1];c[k]=(c[k]||0)+1;}return Object.values(c).filter((n)=>n===3).length;}
+const finOpen=(pl,i)=>!!FINISHES[i]&&weekendsDone(pl)>=FINISHES[i][1];
+// What a player has opened, by name, so a win can say what is new.
+const earned=(pl)=>[...SETS.map((s,k)=>setDone(pl,k)?`Set finished: ${s.name}. The ${BGS.find((b)=>b[2]&&b[2].set===k)[0]} background is yours.`:0),
+  ...BGS.map((b,i)=>b[2]&&b[2].endless&&bgOpen(pl,i)?`The ${b[0]} background is yours.`:0),...FINISHES.map((f,i)=>i&&finOpen(pl,i)?`A new finish is yours: ${f[0]}. Choose it on the You screen.`:0)].filter(Boolean);
+function tidy(pl,today){const n=dayNum(today);for(const id in pl.prog){const a=id.split(':');if(a[0]==='d'&&dayNum(a[1])<n-7||a[0]==='x'&&n-(pl.prog[id].d||0)>30||a[0]==='w'&&dayNum(a[1])<n-7||a[0]==='e'&&+a[2]<+today.slice(0,4)-1)delete pl.prog[id];}}
 // Moving to another phone: a text code. Loading one adds to what is there and never removes anything.
-const packCode=(pl)=>'MADDER1.'+btoa(unescape(encodeURIComponent(JSON.stringify({name:pl.name,since:pl.since,pv:pl.pv,had:pl.had,endless:pl.endless,open:!!pl.open,found:pl.found,done:pl.done,prog:pl.prog}))));
+const packCode=(pl)=>'MADDER1.'+btoa(unescape(encodeURIComponent(JSON.stringify({name:pl.name,since:pl.since,pv:pl.pv,had:pl.had,endless:pl.endless,jar:pl.jar,star:pl.star,open:!!pl.open,found:pl.found,done:pl.done,prog:pl.prog}))));
 function readCode(txt){const t=String(txt).replace(/\s+/g,'');if(!t.startsWith('MADDER1.'))throw Error('code');const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(8)))));
-  const day=/^\d{4}-\d\d-\d\d$/,idOk=/^(d:\d{4}-\d\d-\d\d:(quick|main|long)|e:(green|noon|harvest|night):\d{4}:([1-9]|1[0-2])|x:(hat|rhomb|seed|cairo|rose|brick|scale|floret|spiral|glass):\d+,\d+,\d+,\d+(:[02])?|p:([1-9]|[1-9]\d|[12]\d\d|300)|n:[1-9]\d{0,4})$/,r={pv:o.pv===2?2:1,had:{},endless:Number.isInteger(o.endless)&&o.endless>0&&o.endless<1e5?o.endless:0,since:day.test(o.since)?o.since:null,open:o.open===undefined?Object.keys(o.done||{}).length>0:o.open===true,found:{},done:{},prog:{}};
-  const ok=(id)=>idOk.test(id)&&(id[0]!=='x'||id.split(':')[2].split(',').every((i)=>+i<PIGMENTS.length));
+  const day=/^\d{4}-\d\d-\d\d$/,idOk=/^(d:\d{4}-\d\d-\d\d:(quick|main|long)|e:(green|noon|harvest|night):\d{4}:([1-9]|1[0-2])|x:(hat|rhomb|seed|cairo|rose|brick|scale|floret|spiral|glass):\d+,\d+,\d+,\d+(:[02])?|w:\d{4}-\d\d-\d\d:[123]|p:([1-9]|[1-9]\d|[12]\d\d|300)|n:[1-9]\d{0,4})$/,r={pv:o.pv===2?2:1,had:{},endless:Number.isInteger(o.endless)&&o.endless>0&&o.endless<1e5?o.endless:0,since:day.test(o.since)?o.since:null,open:o.open===undefined?Object.keys(o.done||{}).length>0:o.open===true,found:{},done:{},prog:{},star:{},jar:Number.isInteger(o.jar)&&o.jar>0&&o.jar<JAR?o.jar:0};
+  const ok=(id)=>idOk.test(id)&&(id[0]!=='w'||dayNum(id.split(':')[1])%7===2)&&(id[0]!=='x'||id.split(':')[2].split(',').every((i)=>+i<PIGMENTS.length));
   for(const k in o.found)if(/^\d+$/.test(k)&&PIGMENTS[k]&&(o.found[k]===''||day.test(o.found[k])))r.found[k]=o.found[k];
   for(const k in o.done)if(ok(k)&&Number.isInteger(o.done[k]))r.done[k]=o.done[k];
+  for(const k in o.star)if(ok(k)&&o.star[k])r.star[k]=1;
   for(const k in OLD_OPENS)if(o.had&&o.had[k])r.had[k]=1;
-  for(const k in o.prog){const q=o.prog[k];if(!(r.pv!==2&&k.startsWith('p:'))&&ok(k)&&q&&Array.isArray(q.p)){const b=board(k);if(q.p.length===b.n&&new Set(q.p).size===b.n&&q.p.every((v)=>Number.isInteger(v)&&v>=0&&v<b.n)&&b.fix.every((i)=>q.p[i]===i))r.prog[k]={p:q.p,m:q.m|0,d:q.d|0};}}
+  for(const k in o.prog){const q=o.prog[k];if(!(r.pv!==2&&k.startsWith('p:'))&&ok(k)&&q&&Array.isArray(q.p)){const b=board(k);if(q.p.length===b.n&&new Set(q.p).size===b.n&&q.p.every((v)=>Number.isInteger(v)&&v>=0&&v<b.n)&&b.fix.every((i)=>q.p[i]===i)){const v={p:q.p,m:q.m|0,d:q.d|0,u:Math.min(3,Math.max(0,q.u|0)),k:q.k?1:0};if(Number.isInteger(q.l)&&q.l>1)v.l=q.l;if(!v.l||fits(fitted(k,v.l),v.p))r.prog[k]=v;}}}
   return upgrade(r);}
-function mergeInto(pl,o){if(o.open)pl.open=true;pl.had={...pl.had,...o.had};pl.endless=Math.max(pl.endless||0,o.endless||0);const n0=Object.keys(pl.found).length;for(const k in o.found)if(!(k in pl.found)||(o.found[k]&&o.found[k]<pl.found[k]))pl.found[k]=o.found[k];
+function mergeInto(pl,o){pl.star={...pl.star,...o.star};pl.jar=Math.max(pl.jar||0,o.jar||0);if(o.open)pl.open=true;pl.had={...pl.had,...o.had};pl.endless=Math.max(pl.endless||0,o.endless||0);const n0=Object.keys(pl.found).length;for(const k in o.found)if(!(k in pl.found)||(o.found[k]&&o.found[k]<pl.found[k]))pl.found[k]=o.found[k];
   for(const k in o.done)if(!(k in pl.done)||o.done[k]<pl.done[k])pl.done[k]=o.done[k];
   for(const k in o.prog)if(!(k in pl.done)&&(!pl.prog[k]||pl.prog[k].m<o.prog[k].m))pl.prog[k]=o.prog[k];
   for(const k in pl.done)if(k in o.done)delete pl.prog[k];for(const k in pl.prog)if(k.startsWith('n:')&&+k.slice(2)<=pl.endless)delete pl.prog[k];if(o.since&&o.since<pl.since)pl.since=o.since;return Object.keys(pl.found).length-n0;}
-if(typeof module!=='undefined')module.exports={PIGMENTS,SHAPES,EVENTS,board,closest,solved,shuffled,eventState,eventId,newPlayer,finish,packCode,readCode,mergeInto,dayKey,dayNum,numKey,dailyShapes,hidden,tidy,inPlace,EVENT_OF,LEVELS,LAST,CHAPTERS,pathDone,isOpen,tabOpen,OPENS,PATH_GIFTS,dist,NEW_SHAPES,upgrade,shapeOpen,endlessOpen,endlessSpec,geo,PER};
+if(typeof module!=='undefined')module.exports={helpMove,PIGMENTS,SHAPES,EVENTS,board,closest,solved,shuffled,eventState,eventId,newPlayer,finish,packCode,readCode,mergeInto,dayKey,dayNum,numKey,dailyShapes,hidden,tidy,inPlace,EVENT_OF,LEVELS,LAST,CHAPTERS,pathDone,isOpen,tabOpen,OPENS,PATH_GIFTS,dist,NEW_SHAPES,upgrade,shapeOpen,endlessOpen,endlessSpec,geo,PER,JAR,spare,nextGift,stopsLeft,SETS,BGS,FINISHES,bgOpen,finOpen,earned,weekendsDone,weekendState,weekendId,weekendCount,looseFor,fitted,myBoard,target,room,skill,TWISTS,fits,SAME};
