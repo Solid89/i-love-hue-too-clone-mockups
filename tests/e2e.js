@@ -24,7 +24,7 @@ async function tablet(){const[c,p]=await mk({viewport:{width:1366,height:1024}})
  const s=await q.evaluate(()=>{const r=document.querySelector('#board svg').getBoundingClientRect(),z=document.querySelector('.side').getBoundingClientRect();return[r.bottom,z.top,z.bottom,innerHeight]});ok('small phone controls fit '+s.map(Math.round),s[0]<=s[1]+1&&s[2]<=s[3])}
 const[{c,p,pos}]=await Promise.all([phone(),tablet()]);
 srv.closeAllConnections();await new Promise(r=>srv.close(r));await c.setOffline(true);await p.waitForTimeout(100);
-await p.goto(U);await p.waitForSelector('h1');ok('opens with server off',(await p.textContent('h1'))==='Level 1');await nav(p,'today');ok('board waits to be continued',(await p.textContent('.btn.fill'))==='Continue');
+await p.goto(U);await p.waitForSelector('h1');ok('opens with server off',(await p.textContent('h1'))==='Level 1');await nav(p,'today');await p.waitForFunction(()=>document.querySelector('nav [aria-current]').dataset.nav==='today');ok('board waits to be continued',(await p.textContent('.btn.fill'))==='Continue');
 ok('font offline',await p.evaluate(async()=>{await document.fonts.ready;return document.fonts.check('16px Familjen')}));
 await p.click('.btn.fill');ok('mid-puzzle progress survived',(await p.evaluate(()=>playing.p.join()+playing.m))===pos+'2');
 const win=async()=>{for(let i=0;i<120&&!(await p.evaluate(()=>playing.done));i++)await p.click('[data-act=place]');return p.evaluate(()=>playing.got.length)};
