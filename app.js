@@ -113,7 +113,8 @@ const VIEWS={
    ${canSave?'':'<p class="b">This browser is not letting Madder save. Turn off private browsing, or open it from your Home Screen.</p>'}
    ${standalone()?'':`<section class="note"><h2>Put Madder on your Home Screen</h2><p>${ios?'In Safari, tap Share, then Add to Home Screen. Open Madder from its new icon and play there: the icon keeps its own progress, separate from Safari.':'In Chrome, open the menu and tap Add to Home screen or Install app. Then open Madder from its new icon.'} After it has opened once, it works with no internet.</p>${installer?'<button class="btn fill" data-act="install">Install Madder</button>':''}</section>`}
    <section class="note"><h2>Moving tiles</h2><div class="filters"><button class="btn sm" data-tap="0" aria-pressed="${!pl.tap}">Drag</button><button class="btn sm" data-tap="1" aria-pressed="${!!pl.tap}">Tap</button></div><p>${pl.tap?'Tap one tile, then another, to swap them. Dragging still works too.':'Drag a tile onto another to swap them.'}</p></section>
-   <section class="note"><h2>Sound</h2><div class="filters"><button class="btn sm" data-sound="1" aria-pressed="${!pl.mute}">On</button><button class="btn sm" data-sound="0" aria-pressed="${!!pl.mute}">Off</button></div></section>
+   <section class="note"><h2>Tile sounds</h2><div class="filters"><button class="btn sm" data-sound="1" aria-pressed="${!pl.mute}">On</button><button class="btn sm" data-sound="0" aria-pressed="${!!pl.mute}">Off</button></div></section>
+   <section class="note"><h2>Music</h2><div class="filters">${['Off','Soft','Fuller'].map((t,i)=>`<button class="btn sm" data-music="${i}" aria-pressed="${(pl.music??1)===i}">${t}</button>`).join('')}</div></section>
    ${tabOpen(pl,'mix')?`<section class="note"><h2>Board size</h2><div class="filters"><button class="btn sm" data-full="0" aria-pressed="${!pl.full}">Match my level</button><button class="btn sm" data-full="1" aria-pressed="${!!pl.full}">Always full</button></div><p>${pl.full?'Daily, event and mixed boards leave every tile for you to sort.':'Daily, event and mixed boards start with more tiles in place, and grow as you move along the path.'}</p></section>`:''}
    ${tabOpen(pl,'event')?`<section class="note"><h2>Finish</h2><p>How a board celebrates when you solve it.</p><div class="filters">${FINISHES.map((f,i)=>finOpen(pl,i)?`<button class="btn sm" data-fin="${i}" aria-pressed="${(pl.fin||0)===i}">${f[0]}</button>`:'').join('')}</div>${FINISHES.some((_,i)=>!finOpen(pl,i))?`<p>${(()=>{ const f=FINISHES.find((_,i)=>!finOpen(pl,i)),k=f[1]-weekendsDone(pl); return `Finish all three boards on ${k} ${weekendsDone(pl)?'more ':''}weekend${k===1?'':'s'} to earn ${f[0]}.`; })()}</p>`:''}</section>`:''}
    <section class="note"><h2>Players on this device</h2><p>Each player has their own shelf and boards. Someone with their own phone doesn't need to be added here.</p>
@@ -205,11 +206,25 @@ function endLook(){ if(!playing||!playing.show) return; clearTimeout(playing.tim
 
 // ---- sound: every tile has a note, higher for lighter colors
 let ac=null; const SCALE=[0,2,4,7,9,12,14,16,19,21,24];
-function wake(){ if(me().mute) return null; try{ if(!ac){ if(navigator.audioSession) navigator.audioSession.type='ambient'; ac=new (window.AudioContext||window.webkitAudioContext)(); } if(ac.state!=='running') ac.resume().catch(()=>{}); }catch(_){ return null; } return ac; }
+function wake(music){ if(me().mute&&!music) return null; try{ if(!ac){ if(navigator.audioSession) navigator.audioSession.type='ambient'; ac=new (window.AudioContext||window.webkitAudioContext)(); } if(ac.state!=='running') ac.resume().catch(()=>{}); }catch(_){ return null; } return ac; }
 function tone(step,at,v,len){ const c=wake(); if(!c) return; const t=c.currentTime+at,f=196*2**(step/12); for(const [k,g] of [[1,1],[2,.22],[3,.06]]){ const o=c.createOscillator(),a=c.createGain(); o.type='sine'; o.frequency.value=f*k; a.gain.setValueAtTime(0,t); a.gain.linearRampToValueAtTime(v*g,t+.045); a.gain.exponentialRampToValueAtTime(.0001,t+len/k**.5); o.connect(a).connect(c.destination); o.start(t); o.stop(t+len+.05); } }
 const step=(i)=>{ const l=playing.b.labs[i][0]; return SCALE[Math.max(0,Math.min(10,Math.round((l-.25)*14)))]; };
 function note(i,v,right,at=0){ tone(step(i),at,v,.8); if(right) tone(step(i)+7,at+.14,v*.7,1); }
 function fanfare(){ const b=playing.b,n=7,order=b.labs.map((l,i)=>[l[0],i]).sort((x,y)=>x[0]-y[0]); let last=-1; for(let k=0;k<n;k++){ let s=Math.max(SCALE.indexOf(step(order[Math.floor(k/(n-1)*(b.n-1))][1])),last+1); s=Math.min(10,s); last=s; tone(SCALE[s],.2+k*.15,.036,1.7); } if(playing.star) for(const [s,t] of [[28,1.4],[31,1.55],[36,1.7]]) tone(s,t,.018,1.8); }
+// ---- music: slow chords and stray bells, made up as it plays, in the same key as the tile notes (G)
+const CHORDS=[[-24,-5,2,4,11],[-27,-3,4,7,14],[-19,-7,0,4,11],[-17,-5,2,9,14],[-24,-1,7,9,14],[-19,-3,4,7,16]]; // steps from G
+const NEXT=[[1,2,5],[2,3,5],[0,3,4],[0,1,4],[1,2,5],[0,3,4]], LEVELS_M=[0,.17,.36];
+// The echo is worked out once, while the game is idle, so starting the music never interrupts a move.
+let echo=null; function makeEcho(){ if(echo) return echo; const n=144000; return echo=[0,1].map(()=>{ const d=new Float32Array(n); let y=0; for(let i=0;i<n;i++){ y+=((Math.random()*2-1)-y)*.35; d[i]=y*(1-i/n)**3*Math.min(1,i/900); } return d; }); }
+function hall(c){ const e=makeEcho(),b=c.createBuffer(2,e[0].length,c.sampleRate); e.forEach((d,k)=>b.copyToChannel(d,k)); const v=c.createConvolver(); v.buffer=b; return v; }
+function studio(c,level){ const out=c.createGain(),soft=c.createBiquadFilter(),wet=c.createGain(),room=hall(c); soft.type='lowpass'; soft.frequency.value=1500; soft.Q.value=.3; wet.gain.value=.8; out.gain.value=level; soft.connect(out); soft.connect(room).connect(wet).connect(out); out.connect(c.destination); return {out,bus:soft}; }
+function hum(c,bus,step,at,v,rise,hold,fall,type){ for(const cents of type?[-5,5]:[0]){ const o=c.createOscillator(),g=c.createGain(); o.type=type||'sine'; o.frequency.value=196*2**(step/12); o.detune.value=cents; g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(v,at+rise); g.gain.setValueAtTime(v,at+rise+hold); g.gain.setTargetAtTime(0,at+rise+hold,fall/4); o.connect(g).connect(bus); o.start(at); o.stop(at+rise+hold+fall*1.8); } }
+// Plays one chord and returns how long until the next should begin.
+function phrase(c,bus,k,at){ const len=9+Math.random()*4; CHORDS[k].forEach((s,i)=>hum(c,bus,s,at+i*.35,i?.028:.05,3.6,len-4.2,6,i?'triangle':'')); const n=Math.floor(Math.random()*4); for(let i=0;i<n;i++){ const t=at+2.5+Math.random()*(len-3),s=[12,14,16,19,21,24][Math.floor(Math.random()*6)]; hum(c,bus,s,t,.022,.06,0,3.4); if(Math.random()<.35) hum(c,bus,s+(s%12===4?3:-5),t+.7,.013,.08,0,3.2); } return len; }
+let band=null;
+const musicLevel=()=>LEVELS_M[me().music??1]??LEVELS_M[1];
+function music(){ const v=document.hidden?0:musicLevel(); if(!v&&!band) return; const c=wake(true); if(!c) return; if(!band){ band={...studio(c,0),k:0,at:0}; const go=()=>{ if(band.on&&c.state==='running'){ if(band.at<c.currentTime) band.at=c.currentTime+.1; if(band.at-c.currentTime<3){ band.at+=phrase(c,band.bus,band.k,band.at); const q=NEXT[band.k]; band.k=q[Math.floor(Math.random()*q.length)]; } } }; band.go=go; setInterval(go,1000); }
+  band.on=v>0; const g=band.out.gain; g.cancelScheduledValues(c.currentTime); g.setTargetAtTime(v,c.currentTime,v?1.2:.35); band.go(); }
 function openBoard(id,again){ const pl=me(); if(playing) clearTimeout(playing.timer); if(again||pl.prog[id]&&!fits(myBoard(pl,id),pl.prog[id].p)) delete pl.prog[id]; const b=myBoard(pl,id),q=pl.prog[id],done=(id in pl.done||b.endless<=pl.endless)&&!q&&!again,ok=!!q;
   playing={b,p:done?b.cols.map((_,i)=>i):ok?q.p.slice():(!again&&fits(b,preview[id])&&preview[id])||shuffled(b),m:ok?q.m:0,u:ok?q.u||0:0,k:ok?q.k||0:0,h:[],done,got:[],news:[],fresh:false,enter:!again,was:again&&polys.length===b.n&&svg&&svg.isConnected?polys.map((e)=>e._c):null}; delete preview[id]; save(); if(b.tw==='memory'&&!done&&!playing.m) startLook(); }
 
@@ -218,14 +233,15 @@ const view=()=>{ const v=location.hash.slice(1); const home=pathDone(me())<LAST|
 function render(){ const v=view(); if(v!=='play'){ if(playing) clearTimeout(playing.timer); playing=null; } VIEWS[v](); }
 function go(v){ if(view()===v) render(); else location.hash=v; }
 function keep(){ const m=$('main'),y=m?m.scrollTop:0; render(); const n=$('main'); if(n) n.scrollTop=y; }
-app.addEventListener('click',(e)=>{ const t=e.target.closest('[data-nav],[data-go],[data-act],[data-pig],[data-group],[data-corner],[data-use],[data-shape],[data-size],[data-player],[data-bg],[data-tap],[data-sound],[data-full],[data-fin],[data-stab],[data-kind],[data-chap],[data-petal]'); if(!t||t.disabled) return; const d=t.dataset,pl=me();
+app.addEventListener('click',(e)=>{ const t=e.target.closest('[data-nav],[data-go],[data-act],[data-pig],[data-group],[data-corner],[data-use],[data-shape],[data-size],[data-player],[data-bg],[data-tap],[data-music],[data-sound],[data-full],[data-fin],[data-stab],[data-kind],[data-chap],[data-petal]'); if(!t||t.disabled) return; const d=t.dataset,pl=me();
   if(d.nav){ if(d.nav==='shelf'&&!playing) shelfAt=null; if(d.nav==='shelf') shelfTab='pigs'; go(d.nav); }
   else if(d.go){ const v=view(); if(v!=='play') from=v; openBoard(d.go); go('play'); }
   else if(d.petal){ const ev=eventState(today),n=+d.petal; if(ev.live&&n<=ev.open){ from='event'; openBoard(eventId(ev,n)); go('play'); } }
   else if(d.pig){ shelfAt=+d.pig; keep(); } else if(d.group){ shelfGroup=+d.group; keep(); }
   else if(d.corner){ corner=+d.corner; keep(); } else if(d.use){ pl.mix.cs[corner]=+d.use; save(); keep(); } else if(d.size){ pl.mix.size=+d.size; save(); keep(); } else if(d.shape){ pl.mix.shape=d.shape; save(); keep(); }
-  else if(d.player){ store.cur=d.player; shelfAt=null; chapOpen=null; for(const k in preview) delete preview[k]; save(); keep(); }
+  else if(d.player){ store.cur=d.player; shelfAt=null; chapOpen=null; for(const k in preview) delete preview[k]; save(); music(); keep(); }
   else if(d.chap){ const k=+d.chap,cur=chapOpen??LEVELS[Math.min(pathDone(pl),LAST-1)].ch; chapOpen=k===cur?-1:k; keep(); }
+  else if(d.music){ pl.music=+d.music; save(); music(); keep(); }
   else if(d.sound){ pl.mute=d.sound==='0'; save(); if(!pl.mute) [0,7,12].forEach((s,i)=>tone(s,i*.1,.05,.8)); keep(); }
   else if(d.full){ pl.full=d.full==='1'; for(const k in preview) delete preview[k]; save(); keep(); }
   else if(d.fin){ pl.fin=+d.fin; save(); keep(); }
@@ -252,7 +268,10 @@ app.addEventListener('contextmenu',(e)=>{ if(e.target.closest('.board,#peek')) e
 addEventListener('hashchange',()=>{ render(); const m=$('main'); if(m) m.classList.add('enter'); });
 let rs; addEventListener('resize',()=>{ clearTimeout(rs); rs=setTimeout(()=>{ const f=document.activeElement; if(f&&/INPUT|TEXTAREA/.test(f.tagName)) return; if(view()==='play') drawBoard(); else keep(); },150); });
 function newDay(){ const k=dayKey(); if(k!==today){ today=k; tidy(me(),today); save(); if(view()!=='play') render(); } }
-addEventListener('visibilitychange',()=>{ if(!document.hidden) newDay(); }); setInterval(newDay,30000);
+addEventListener('visibilitychange',()=>{ if(!document.hidden) newDay(); if(ac){ if(document.hidden) ac.suspend().catch(()=>{}); else music(); } });
+// Phones only allow sound after a touch.
+for(const n of['pointerup','keyup']) addEventListener(n,()=>{ if(!band&&!musicWait){ if(musicLevel()) wake(true); musicWait=setTimeout(()=>{ musicWait=0; music(); },1300); } else if(band&&ac.state!=='running') music(); });
+let musicWait=0; setTimeout(makeEcho,600); setInterval(newDay,30000);
 addEventListener('beforeinstallprompt',(e)=>{ e.preventDefault(); installer=e; if(view()==='you') keep(); });
 load(); tidy(me(),today); save(); render();
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
