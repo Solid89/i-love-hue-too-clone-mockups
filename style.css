@@ -46,10 +46,10 @@ main.play{overflow:hidden;padding:8px 14px 14px;gap:10px}
 .board{flex:1;min-height:0;position:relative}
 .board svg{position:absolute;inset:0;overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none}
 .tile{cursor:grab}.fix{cursor:default}
-@keyframes pop{0%{transform:scale(1)}40%{transform:scale(.72)}100%{transform:scale(1)}}
-.pop{transform-box:fill-box;transform-origin:center;animation:pop .7s cubic-bezier(.3,0,.2,1) backwards}
+@keyframes pop{0%{transform:scale(1)}38%{transform:scale(.84)}72%{transform:scale(1.045)}100%{transform:scale(1)}}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop 1s ease-in-out backwards}
 @keyframes rise{from{transform:translateY(16px);opacity:0}}
-.reward{animation:rise .5s .35s backwards}
+.reward,.reward+.push{animation:rise .7s .45s cubic-bezier(.2,.7,.3,1) backwards}.reward+.push{animation-delay:.7s}
 .sw{width:46px;height:46px;border-radius:50%;border:0;padding:0;box-shadow:0 0 0 1.5px #8a8a8a;flex:none}
 .sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--g),0 0 0 6px var(--ink)}
 .pigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:14px 10px;padding:6px}
@@ -94,8 +94,8 @@ textarea{height:96px;font-size:16px;resize:none}
 .lv.done{border-color:transparent}.lv.now{border:3px solid var(--ink);background:var(--ink);color:#fff;transform:scale(1.14)}
 .lv:disabled{cursor:default}.chap{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
 .tip{font-size:18px;line-height:1.35}.gone{display:none}
-@keyframes nudge{50%{transform:scale(.88)}}
-.nudge{transform-box:fill-box;transform-origin:center;animation:nudge 1.3s ease-in-out infinite}
+@keyframes nudge{50%{transform:scale(.92)}}
+.nudge{transform-box:fill-box;transform-origin:center;animation:nudge 2s ease-in-out infinite}
 @media(max-width:819px){nav div{gap:2px}nav button{padding:0 3px;font-size:16px}.lvpic{height:min(34vh,300px)}main.play .side .push{margin-top:0}}
 @media(prefers-reduced-motion:reduce){.nudge{animation:none;stroke:var(--ink)!important;stroke-width:6}}
 @media(min-width:820px){.col>.hero.dt[data-go^='p:']{flex:none;min-height:0;height:260px}}
@@ -121,7 +121,7 @@ textarea{height:96px;font-size:16px;resize:none}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px 14px}.gal .mini{font-size:15px;text-align:center}.gal .pic{height:96px}.gal .star{width:15px;height:15px;vertical-align:-2px}
 .shard{position:absolute;pointer-events:none;border-radius:2px;opacity:0}
 @keyframes turn{0%{transform:none}50%{transform:rotate(180deg) scale(.6)}100%{transform:rotate(360deg)}}
-.turn{transform-box:fill-box;transform-origin:center;animation:turn .9s cubic-bezier(.3,0,.2,1) backwards}
+.turn{transform-box:fill-box;transform-origin:center;animation:turn 1.4s ease-in-out backwards}
 @media(prefers-reduced-motion:reduce){.turn{animation:none}}
 @media(min-width:820px){main.one.full{max-width:1160px}main.play .side .tools{grid-template-columns:1fr}.bgs{flex-wrap:wrap}.gal{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.gal .pic{height:130px}}
 @media(max-width:350px){.tools .btn{font-size:14px;padding:4px}main.play .row.ph h2{font-size:20px!important}}
@@ -132,3 +132,13 @@ main.play .side>.txt{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:
 @media(min-width:820px){main.play .side{min-height:0}}
 @media(max-width:819px) and (max-height:660px){.reward{gap:9px}}
 @media(max-width:819px) and (max-height:600px){.reward{gap:6px}}
+body{transition:background-color .4s}
+.board polygon{transform-box:fill-box;transform-origin:center}
+.board [data-i]{transition:fill .28s,stroke .28s}.board .slow [data-i]{transition-duration:.9s}
+.btn,.lv,.sw{transition:transform .18s ease-out,background-color .3s,color .3s,opacity .25s,box-shadow .2s}.btn:active:not(:disabled),.sw:active{transform:scale(.96)}
+@keyframes show{from{opacity:0}}
+main.enter{animation:show .35s ease-out}
+.board .in{transform-box:fill-box;transform-origin:center;animation:dot .5s .4s cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes dot{from{transform:scale(0)}}
+@media(prefers-reduced-motion:reduce){main.enter,.board .in,.reward+.push{animation:none}body,.board [data-i],.btn,.lv,.sw{transition:none!important}}
+.board>svg{transform-origin:0 0}

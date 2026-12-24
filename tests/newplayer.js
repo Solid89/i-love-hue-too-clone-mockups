@@ -1,6 +1,6 @@
 // Plays the whole path on a phone as a brand-new player.
 const {chromium,devices}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const R=path.join(__dirname,'..'),O=__dirname+'/output/';fs.mkdirSync(O,{recursive:true});
-const SOLVE=()=>{window.solveAll=(stop=0)=>{if(playing.show)endLook();for(let i=0;i<200&&!playing.done;i++)swap(...helpMove(playing.b,playing.p))}};
+const SOLVE=()=>{window.solveAll=(stop=0)=>{if(playing.show)endLook();for(let i=0;i<200&&!playing.done;i++)swap(...helpMove(playing.b,playing.p));settle()}};
 const T={html:'text/html',js:'text/javascript',css:'text/css',png:'image/png',woff2:'font/woff2'};const ok=(n,c)=>{console.log(c?'ok  ':'FAIL',n);if(!c)process.exitCode=1};
 (async()=>{const srv=http.createServer((q,r)=>{const f=q.url.split('?')[0];fs.readFile(path.join(R,f==='/'?'index.html':f),(e,d)=>{r.writeHead(e?404:200,{'content-type':T[f==='/'?'html':f.split('.').pop()]||'text/plain'});r.end(e?'':d)})});await new Promise(r=>srv.listen(8124,r));const U='http://localhost:8124/';
 const b=await chromium.launch();const {defaultBrowserType,...d}=devices['iPhone 13'];const c=await b.newContext({...d,reducedMotion:'reduce'}),p=await c.newPage();await p.addInitScript(SOLVE);const click=p.click.bind(p);p.click=async(x)=>{await click(x);await p.waitForTimeout(40)};p.on('pageerror',e=>ok('page error '+e.message,false));await p.goto(U);const shot=n=>p.screenshot({path:O+n+'.png'});

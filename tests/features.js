@@ -1,6 +1,6 @@
 // Plays the parts around the path: undo, help limit, targets, twists, weekend, sets, gallery, sound.
 const {chromium,devices}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const R=path.join(__dirname,'..'),O=__dirname+'/output/';fs.mkdirSync(O,{recursive:true});
-const SOLVE=()=>{window.solveAll=()=>{if(playing.show)endLook();for(let i=0;i<200&&!playing.done;i++)swap(...helpMove(playing.b,playing.p))}};
+const SOLVE=()=>{window.solveAll=()=>{if(playing.show)endLook();for(let i=0;i<200&&!playing.done;i++)swap(...helpMove(playing.b,playing.p));settle()}};
 const T={html:'text/html',js:'text/javascript',css:'text/css',woff2:'font/woff2'};const ok=(n,c)=>{console.log(c?'ok  ':'FAIL',n);if(!c)process.exitCode=1};
 (async()=>{const srv=http.createServer((q,r)=>{const f=q.url==='/'?'/index.html':q.url;fs.readFile(path.join(R,f),(e,d)=>{r.writeHead(e?404:200,{'content-type':T[f.split('.').pop()]||'text/plain'});r.end(e?'':d)})});await new Promise(r=>srv.listen(8126,r));const b=await chromium.launch();const{defaultBrowserType,...ip}=devices['iPhone 13'];
 const run=async(n,o)=>{const c=await b.newContext(o);await c.clock.install({time:new Date('2026-12-26T10:00:00')});const p=await c.newPage();await p.addInitScript(SOLVE);p.on('pageerror',e=>ok(n+' page error '+e.message,false));await p.goto('http://localhost:8126/');const tick=(ms=60)=>p.clock.runFor(ms),E=(f,a)=>p.evaluate(f,a),shot=async k=>{await p.screenshot({path:O+n+'-'+k+'.png'})};
