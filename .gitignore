@@ -11,3 +11,4 @@ ios/.swiftpm/
 xcuserdata/
 *.xcodeproj
 DerivedData/
+ios/App/Info.plist

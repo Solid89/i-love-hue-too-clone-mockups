@@ -3,10 +3,13 @@ import Foundation
 public struct ShapeSize: Codable {
     public var w: Double, h: Double
     public var t: [[Double]]
+    public init(w: Double, h: Double, t: [[Double]]) { self.w = w; self.h = h; self.t = t }
 }
 struct ShapeFamily: Codable { var k: String; var sizes: [ShapeSize] }
 public struct Pigment: Codable { public var n: String, h: String, g: Int, t: String }
-struct DataFile: Codable { var pigments: [Pigment]; var shapes: [ShapeFamily]; var hat: Hat; var wall: Wall }
+struct DataFile: Codable { var pigments: [Pigment]; var shapes: [ShapeFamily]; var hat: Hat; var wall: Wall; var rose: [RoseTile] }
+/// One tile of the event rose: petal `n` (0 to 11), ring `k` (0 to 5), and its outline.
+public struct RoseTile: Codable { public var n: Int, k: Int; public var q: [Double] }
 /// The single hat tile, as one flat list of x, y pairs.
 public struct Hat: Codable { public var w: Double, h: Double; public var t: [Double] }
 /// The shelf wall: one tile per pigment. `a[i]` is the pigment that tile `i` shows.

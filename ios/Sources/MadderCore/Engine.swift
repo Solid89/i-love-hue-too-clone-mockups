@@ -39,6 +39,7 @@ public final class Engine {
     public let shapeKeys: [String]
     public let hat: Hat
     public let wall: Wall
+    public let rose: [RoseTile]
     let shapes: [String: [ShapeSize]]
     var plain: [String: ShapeSize] = [:]
     var geos: [String: Geo] = [:]
@@ -59,6 +60,7 @@ public final class Engine {
         shapeKeys = file.shapes.map { $0.k }
         hat = file.hat
         wall = file.wall
+        rose = file.rose
         var s: [String: [ShapeSize]] = [:]
         for f in file.shapes { s[f.k] = f.sizes }
         shapes = s

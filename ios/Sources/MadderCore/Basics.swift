@@ -46,7 +46,7 @@ public func hex(_ L: Lab) -> String {
     return out
 }
 
-func mix(_ a: Lab, _ b: Lab, _ t: Double) -> Lab { [a[0] * (1 - t) + b[0] * t, a[1] * (1 - t) + b[1] * t, a[2] * (1 - t) + b[2] * t] }
+public func mix(_ a: Lab, _ b: Lab, _ t: Double) -> Lab { [a[0] * (1 - t) + b[0] * t, a[1] * (1 - t) + b[1] * t, a[2] * (1 - t) + b[2] * t] }
 public func dist(_ a: Lab, _ b: Lab) -> Double { sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2])) }
 func chroma(_ c: Lab) -> Double { hypot(c[1], c[2]) }
 
@@ -118,11 +118,11 @@ public func dayKey(_ date: Date = Date(), calendar: Calendar = .current) -> Stri
 }
 
 private let weekdays = ["Thursday", "Friday", "Saturday", "Sunday", "Monday", "Tuesday", "Wednesday"]
-private let months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+public let monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 /// "Saturday, 26 December" style text (no locale surprises).
 public func dateText(_ key: String, weekday: Bool = true, year: Bool = false) -> String {
     let n = dayNum(key), (y, m, d) = civilFromDays(n)
-    var s = "\(d) \(months[m - 1])"
+    var s = "\(d) \(monthNames[m - 1])"
     if year { s += " \(y)" }
     return weekday ? "\(weekdays[((n % 7) + 7) % 7]), \(s)" : s
 }
