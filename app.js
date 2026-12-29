@@ -113,6 +113,7 @@ const VIEWS={
    ${canSave?'':'<p class="b">This browser is not letting Madder save. Turn off private browsing, or open it from your Home Screen.</p>'}
    ${standalone()?'':`<section class="note"><h2>Put Madder on your Home Screen</h2><p>${ios?'In Safari, tap Share, then Add to Home Screen. Open Madder from its new icon and play there: the icon keeps its own progress, separate from Safari.':'In Chrome, open the menu and tap Add to Home screen or Install app. Then open Madder from its new icon.'} After it has opened once, it works with no internet.</p>${installer?'<button class="btn fill" data-act="install">Install Madder</button>':''}</section>`}
    <section class="note"><h2>Moving tiles</h2><div class="filters"><button class="btn sm" data-tap="0" aria-pressed="${!pl.tap}">Drag</button><button class="btn sm" data-tap="1" aria-pressed="${!!pl.tap}">Tap</button></div><p>${pl.tap?'Tap one tile, then another, to swap them. Dragging still works too.':'Drag a tile onto another to swap them.'}</p></section>
+   <section class="note"><h2>Lock correct tiles</h2><div class="filters"><button class="btn sm" data-lock="0" aria-pressed="${!pl.lock}">Off</button><button class="btn sm" data-lock="1" aria-pressed="${!!pl.lock}">On</button></div><p>${pl.lock?'On early boards, a tile you move into the right place gets a dot and stays there.':'A tile you move into the right place stays free to move again, with nothing to show it is right.'}</p></section>
    <section class="note"><h2>Tile sounds</h2><div class="filters"><button class="btn sm" data-sound="1" aria-pressed="${!pl.mute}">On</button><button class="btn sm" data-sound="0" aria-pressed="${!!pl.mute}">Off</button></div></section>
    <section class="note"><h2>Music</h2><div class="filters">${['Off','Soft','Fuller'].map((t,i)=>`<button class="btn sm" data-music="${i}" aria-pressed="${(pl.music??1)===i}">${t}</button>`).join('')}</div></section>
    ${tabOpen(pl,'mix')?`<section class="note"><h2>Board size</h2><div class="filters"><button class="btn sm" data-full="0" aria-pressed="${!pl.full}">Match my level</button><button class="btn sm" data-full="1" aria-pressed="${!!pl.full}">Always full</button></div><p>${pl.full?'Daily, event and mixed boards leave every tile for you to sort.':'Daily, event and mixed boards start with more tiles in place, and grow as you move along the path.'}</p></section>`:''}
@@ -144,6 +145,7 @@ let svg,polys=[],liftEl,turn=false,sel=-1,drag=null,peek=false;
 function drawBoard(){ const box=$('#board'); if(!box) return; const b=playing.b,S=b.geo.S,r=box.getBoundingClientRect(); if(!playing.pop) turn=Math.abs(S.w/S.h-1)>.05&&(S.w>S.h)!==(r.width>r.height);
   const w=turn?S.h:S.w,h=turn?S.w:S.h; sel=-1; drag=null; peek=false; polys=[]; flights.clear();
   box.innerHTML=`<svg viewBox="-6 -6 ${w+12} ${h+12}" role="img" aria-label="Puzzle board with ${b.n} tiles">${S.t.map((q,i)=>`<polygon data-i="${i}" points="${pts(q,S,turn)}" stroke-width="1.5"/>`).join('')}<g id="dots" pointer-events="none"></g><polygon id="aim" pointer-events="none" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round" visibility="hidden"/><g id="liftg" pointer-events="none"><polygon id="lift" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round" visibility="hidden"/></g></svg>`;
+  for(const n of['touchstart','touchmove']) box.addEventListener(n,(e)=>{ if(e.cancelable) e.preventDefault(); },{passive:false});
   svg=box.firstChild; polys=[...svg.querySelectorAll('[data-i]')]; liftEl=$('#lift');
   svg.onpointerdown=(e)=>{ light(e); down(e); }; svg.onpointermove=(e)=>{ light(e); move(e); }; svg.onpointerup=up; svg.onpointercancel=()=>{ const d=drag; drag=null; paint(); home(d); }; const nudge=b.level<3&&!playing.done; dots(); if(nudge&&!playing.m) polys.forEach((e,i)=>{ if(!stuck(i)) e.classList.add('nudge'); });
   if(playing.was&&!calm()){ polys.forEach((e,i)=>{ e._c=playing.was[i]; e.style.fill=e.style.stroke=e._c; }); svg.classList.add('slow'); getComputedStyle(polys[0]).fill; const v=svg; setTimeout(()=>v.classList.remove('slow'),1000); } playing.was=null; paint();
@@ -158,7 +160,7 @@ function shards(box){ if(matchMedia('(prefers-reduced-motion: reduce)').matches|
     s.animate([{transform:'scale(0)',opacity:1},{transform:`translate(${(x-W/2)*.25}px,${-60-Math.random()*90}px) rotate(${Math.random()*300-150}deg) scale(1)`,opacity:1,offset:.5},{transform:`translate(${(x-W/2)*.45}px,${40+Math.random()*120}px) rotate(${Math.random()*600-300}deg) scale(.7)`,opacity:0}],{duration:2300+Math.random()*900,delay:500+Math.random()*900,easing:'cubic-bezier(.3,.1,.4,1)',fill:'backwards'}).onfinish=()=>s.remove(); } }
 // Early levels also pin a tile, with a dot, as soon as it lands in the right place.
 const home=(d)=>{ if(d&&d.moved&&!calm()) fly(d.i,d.dx,d.dy,false); };
-const stuck=(i)=>playing.b.fix.includes(i)||(playing.b.lock&&inPlace(playing.b,playing.p,i));
+const stuck=(i)=>playing.b.fix.includes(i)||(playing.b.lock&&me().lock&&inPlace(playing.b,playing.p,i));
 function dots(){ const b=playing.b,S=b.geo.S; let s=''; const had=playing.pins,pins=new Set(); if(!playing.done) for(let i=0;i<b.n;i++) if(stuck(i)){ pins.add(i); const c=b.geo.c[i],x=turn?S.h-c[1]:c[0],y=turn?c[0]:c[1]; s+=`<circle ${had&&!had.has(i)?'class="in" ':''}cx="${x}" cy="${y}" r="${b.n<21?14:b.fix.length>12?7:9}" fill="${b.labs[i][0]>.45?'#161616':'#fff'}"/>`; }
   playing.pins=pins; $('#dots').innerHTML=s; polys.forEach((e,i)=>e.setAttribute('class',stuck(i)?'fix':'tile')); }
 function paint(){ const b=playing.b,off=drag&&drag.moved?drag.i:-1,a=drag?drag.i:sel;
@@ -233,7 +235,7 @@ const view=()=>{ const v=location.hash.slice(1); const home=pathDone(me())<LAST|
 function render(){ const v=view(); if(v!=='play'){ if(playing) clearTimeout(playing.timer); playing=null; } VIEWS[v](); }
 function go(v){ if(view()===v) render(); else location.hash=v; }
 function keep(){ const m=$('main'),y=m?m.scrollTop:0; render(); const n=$('main'); if(n) n.scrollTop=y; }
-app.addEventListener('click',(e)=>{ const t=e.target.closest('[data-nav],[data-go],[data-act],[data-pig],[data-group],[data-corner],[data-use],[data-shape],[data-size],[data-player],[data-bg],[data-tap],[data-music],[data-sound],[data-full],[data-fin],[data-stab],[data-kind],[data-chap],[data-petal]'); if(!t||t.disabled) return; const d=t.dataset,pl=me();
+app.addEventListener('click',(e)=>{ const t=e.target.closest('[data-nav],[data-go],[data-act],[data-pig],[data-group],[data-corner],[data-use],[data-shape],[data-size],[data-player],[data-bg],[data-tap],[data-lock],[data-music],[data-sound],[data-full],[data-fin],[data-stab],[data-kind],[data-chap],[data-petal]'); if(!t||t.disabled) return; const d=t.dataset,pl=me();
   if(d.nav){ if(d.nav==='shelf'&&!playing) shelfAt=null; if(d.nav==='shelf') shelfTab='pigs'; go(d.nav); }
   else if(d.go){ const v=view(); if(v!=='play') from=v; openBoard(d.go); go('play'); }
   else if(d.petal){ const ev=eventState(today),n=+d.petal; if(ev.live&&n<=ev.open){ from='event'; openBoard(eventId(ev,n)); go('play'); } }
@@ -247,6 +249,7 @@ app.addEventListener('click',(e)=>{ const t=e.target.closest('[data-nav],[data-g
   else if(d.fin){ pl.fin=+d.fin; save(); keep(); }
   else if(d.stab){ shelfTab=d.stab; galMore=24; render(); } else if(d.kind){ galKind=d.kind; galMore=24; render(); }
   else if(d.tap){ pl.tap=d.tap==='1'; save(); keep(); }
+  else if(d.lock){ pl.lock=d.lock==='1'; save(); keep(); }
   else if(d.bg){ pl.bg=+d.bg; save(); render(); }
   else act(d.act,pl); });
 function act(a,pl){
@@ -264,6 +267,7 @@ const peekOn=(v)=>{ if(playing&&!playing.done&&peek!==v&&!playing.show){ peek=v;
 app.addEventListener('pointerdown',(e)=>{ if(e.target.id==='peek'){ e.preventDefault(); peekOn(true); } });
 for(const n of['pointerup','pointercancel','blur']) addEventListener(n,()=>peekOn(false));
 app.addEventListener('keydown',(e)=>{ if(e.target.id==='peek'&&(e.key===' '||e.key==='Enter')){ e.preventDefault(); peekOn(true); } }); app.addEventListener('keyup',()=>peekOn(false));
+addEventListener('touchmove',(e)=>{ if(drag&&e.cancelable) e.preventDefault(); },{passive:false});
 app.addEventListener('contextmenu',(e)=>{ if(e.target.closest('.board,#peek')) e.preventDefault(); });
 addEventListener('hashchange',()=>{ render(); const m=$('main'); if(m) m.classList.add('enter'); });
 let rs; addEventListener('resize',()=>{ clearTimeout(rs); rs=setTimeout(()=>{ const f=document.activeElement; if(f&&/INPUT|TEXTAREA/.test(f.tagName)) return; if(view()==='play') drawBoard(); else keep(); },150); });

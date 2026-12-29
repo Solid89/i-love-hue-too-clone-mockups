@@ -44,6 +44,7 @@ main.play{overflow:hidden;padding:8px 14px 14px;gap:10px}
 .ev b{font-size:21px;line-height:1.1}.ev span{font-size:16px;font-weight:400;color:#cfd0e6}
 .note{border:2px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .board{flex:1;min-height:0;position:relative}
+.board,.board *{touch-action:none;-webkit-touch-callout:none}
 .board svg{position:absolute;inset:0;overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none}
 .tile{cursor:grab}.fix{cursor:default}
 @keyframes pop{0%{transform:scale(1)}38%{transform:scale(.84)}72%{transform:scale(1.045)}100%{transform:scale(1)}}
