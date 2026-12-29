@@ -54,6 +54,14 @@ public struct MixSetup: Codable, Equatable {
     public var shape: String
     public var size: Int
     public var cs: [Int]
+    public init(shape: String, size: Int, cs: [Int]) { self.shape = shape; self.size = size; self.cs = cs }
+    enum CodingKeys: String, CodingKey { case shape, size, cs }
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        shape = try c.decodeIfPresent(String.self, forKey: .shape) ?? "seed"
+        size = try c.decodeIfPresent(Int.self, forKey: .size) ?? 0
+        cs = try c.decodeIfPresent([Int].self, forKey: .cs) ?? []
+    }
 }
 
 /// Everything one player keeps. The keys match the web game's saved player, so one can be read as the other.
