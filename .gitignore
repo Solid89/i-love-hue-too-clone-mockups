@@ -4,3 +4,10 @@ tests/output/
 .env*
 *.zip
 .DS_Store
+
+ios/.build/
+ios/.swiftpm/
+*.xcuserstate
+xcuserdata/
+*.xcodeproj
+DerivedData/
