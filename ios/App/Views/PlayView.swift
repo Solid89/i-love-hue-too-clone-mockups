@@ -41,7 +41,7 @@ struct PlayView: View {
     private func moves(_ s: PlaySession) -> some View {
         HStack(spacing: 6) {
             Text("\(s.m) \(s.m == 1 ? "move" : "moves")").foregroundColor(theme.ink)
-            Text("Target \(m.e.target(s.b))").foregroundColor(theme.sub).font(.mad(14))
+            TargetPill(number: m.e.target(s.b))
         }
     }
 }
@@ -79,7 +79,7 @@ private struct Side: View {
         if wide {
             HStack(spacing: 8) {
                 Text("\(s.m) \(s.m == 1 ? "move" : "moves")").font(.mad(18, .semibold)).foregroundColor(theme.ink)
-                Text("Target \(m.e.target(b))").font(.mad(15)).foregroundColor(theme.sub)
+                TargetPill(number: m.e.target(b))
             }
         }
         if s.showing {

@@ -361,7 +361,7 @@ script=f'''class Component extends DCLogic {{
     return {{tiles:tiles,fill:got(x)?x.h:'#bdbdbd',line:got(x)?x.h:'#6a6a6a',dash:got(x)?'0':'12 10',name:x.n,
       text:got(x)?x.t:x.f===-1?x.t:'You have not found this one yet. Its story and color stay hidden until you do.',
       where:got(x)?'Found '+x.f:x.f===-1?'Only in The Long Night, until 3 January':'Turns up in daily boards',found:got(x),ev:x.f===-1,
-      groups:['All','Earth and mineral','Plant and animal','Made by people'].map((n,k)=>({{n:n,on:s.g===k-1,bg:s.g===k-1?'#161616':'transparent',fg:s.g===k-1?'#ffffff':'#161616',pick:()=>this.setState({{g:k-1}})}}))}};
+      groups:['All','Earth and mineral','Plant and animal','Man-made'].map((n,k)=>({{n:n,on:s.g===k-1,bg:s.g===k-1?'#161616':'transparent',fg:s.g===k-1?'#ffffff':'#161616',pick:()=>this.setState({{g:k-1}})}}))}};
   }}
 }}'''
 page('Shelf.dc.html','Pigment shelf, iPad',1366,1024,body,script)

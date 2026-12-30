@@ -1,7 +1,7 @@
 import SwiftUI
 import MadderCore
 
-private let groupNames = ["All", "Earth and mineral", "Plant and animal", "Made by people"]
+private let groupNames = ["All", "Earth and mineral", "Plant and animal", "Man-made"]
 
 struct ShelfView: View {
     @EnvironmentObject var m: AppModel

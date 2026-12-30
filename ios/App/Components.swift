@@ -346,3 +346,19 @@ struct Screen<Left: View, Right: View>: View {
         }
     }
 }
+
+/// The move target: a large number in a black pill with a white outline.
+struct TargetPill: View {
+    let number: Int
+    var body: some View {
+        Text("\(number)")
+            .font(.mad(28, .bold))
+            .foregroundColor(.white)
+            .frame(minWidth: 56, minHeight: 42)
+            .padding(.horizontal, 16)
+            .background(Capsule().fill(Color(hex: "#161616")))
+            .overlay(Capsule().stroke(Color.white, lineWidth: 2))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Target \(number) moves")
+    }
+}
