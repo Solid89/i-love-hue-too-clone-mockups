@@ -128,3 +128,33 @@ final class PlayTests: XCTestCase {
         }
     }
 }
+
+final class LockTests: XCTestCase {
+    /// Level 5 is an early board: tiles that land right are free by default and pinned only when the player asks.
+    func testLockIsOffByDefaultAndFollowsTheSetting() {
+        let e = ParityTests.engine
+        var pl = e.newPlayer(name: "T", today: "2026-12-30")
+        XCTAssertNil(pl.lock)
+        var s = e.openBoard(&pl, "p:5")
+        XCTAssertTrue(s.b.lock)
+        let pinned0 = s.p.indices.filter { e.stuck(s, $0) }.count
+        XCTAssertEqual(pinned0, s.b.fix.count)
+        // put one tile in place by hand
+        let i = s.p.indices.first { !e.stuck(s, $0) && s.p[$0] != $0 }!
+        let j = s.p.firstIndex(of: i)!
+        s.p.swapAt(i, j)
+        XCTAssertTrue(e.inPlace(s.b, s.p, i))
+        XCTAssertFalse(e.stuck(s, i))
+        s.lockOn = true
+        XCTAssertTrue(e.stuck(s, i))
+        pl.lock = true
+        XCTAssertTrue(e.openBoard(&pl, "p:5").lockOn)
+    }
+    func testLockSurvivesSaving() {
+        let e = ParityTests.engine
+        var st = e.newStore(today: "2026-12-30")
+        st.players[st.cur]!.lock = true
+        let back = e.decodeStore(e.encodeStore(st), today: "2026-12-30")
+        XCTAssertEqual(back.players[back.cur]!.lock, true)
+    }
+}

@@ -213,6 +213,7 @@ final class AppModel: ObservableObject {
         var p = pl
         change(&p)
         pl = p
+        session?.lockOn = p.lock == true
     }
 
     func switchPlayer(_ key: String) {

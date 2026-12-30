@@ -28,6 +28,11 @@ struct YouView: View {
                 Body(text: pl.tap == true ? "Tap one tile, then another, to swap them." : "Drag a tile onto another to swap them.", size: 15)
             }
             NoteCard {
+                Heading(text: "Lock correct tiles")
+                Chips(items: ["Off", "On"], selected: pl.lock == true ? 1 : 0) { i in m.update { $0.lock = i == 1 } }
+                Body(text: pl.lock == true ? "On early boards, a tile you move into the right place gets a dot and stays there." : "A tile you move into the right place stays free to move again, with nothing to show it is right.", size: 15)
+            }
+            NoteCard {
                 Heading(text: "Sound")
                 Chips(items: ["Tile sounds on", "Tile sounds off"], selected: pl.mute == true ? 1 : 0) { i in
                     m.update { $0.mute = i == 1 }

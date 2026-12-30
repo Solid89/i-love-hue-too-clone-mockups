@@ -20,6 +20,8 @@ public struct PlaySession {
     /// A memory board shows its answer first.
     public var showing = false
     public var last = 0
+    /// Copied from the player when the board opens.
+    public var lockOn = false
     public static let places = 3
     public var placesLeft: Int { max(0, Self.places - u) }
 }
@@ -39,13 +41,14 @@ extension Engine {
         else if !again, let pv = preview, fits(b, pv) { p = pv }
         else { p = shuffled(b) }
         var s = PlaySession(b: b, p: p)
+        s.lockOn = pl.lock == true
         s.m = q?.m ?? 0; s.u = q?.u ?? 0; s.k = q?.k ?? 0; s.done = done
         if b.tw == "memory" && !done && s.m == 0 { s.showing = true }
         return s
     }
 
     /// Tiles that cannot be moved: the dotted ones, and on locked boards any tile already right.
-    public func stuck(_ s: PlaySession, _ i: Int) -> Bool { s.b.fix.contains(i) || (s.b.lock && inPlace(s.b, s.p, i)) }
+    public func stuck(_ s: PlaySession, _ i: Int) -> Bool { s.b.fix.contains(i) || (s.b.lock && s.lockOn && inPlace(s.b, s.p, i)) }
 
     /// How long a memory board shows its answer, in seconds.
     public func lookSeconds(_ s: PlaySession) -> Double { 3.5 + Double(room(s.b)) * 0.6 }
