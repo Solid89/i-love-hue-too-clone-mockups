@@ -158,3 +158,14 @@ final class LockTests: XCTestCase {
         XCTAssertEqual(back.players[back.cur]!.lock, true)
     }
 }
+
+final class CasualCardTests: XCTestCase {
+    func testCardFlagSurvivesSaving() {
+        let e = ParityTests.engine
+        var st = e.newStore(today: "2026-12-30")
+        XCTAssertNil(st.players[st.cur]!.cas)
+        st.players[st.cur]!.cas = true
+        let back = e.decodeStore(e.encodeStore(st), today: "2026-12-30")
+        XCTAssertEqual(back.players[back.cur]!.cas, true)
+    }
+}

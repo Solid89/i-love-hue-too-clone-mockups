@@ -49,6 +49,7 @@ struct RootView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     TabBar(current: current)
                 }
+                if showCasual { CasualCard() }
             }
         }
         .environment(\.theme, t)
@@ -56,6 +57,9 @@ struct RootView: View {
         .animation(.easeInOut(duration: 0.35), value: t.bgHex)
         .font(.mad(17))
     }
+
+    /// Once, after level 5, on the path.
+    private var showCasual: Bool { m.session == nil && current == .path && m.e.pathDone(m.pl) >= 5 && m.pl.cas != true }
 
     /// The tab shown now. A tab that is not open yet falls back to the path.
     private var current: Tab { m.tabOpen(m.tab) || m.tab == .you || m.tab == .path ? m.tab : .path }
@@ -85,5 +89,31 @@ struct TabBar: View {
             }
         }
         .background(theme.bg)
+    }
+}
+
+/// A card that explains casual mode and lets the player turn it on or off.
+struct CasualCard: View {
+    @EnvironmentObject var m: AppModel
+    @Environment(\.theme) var theme
+    var body: some View {
+        let locking = m.pl.lock == true
+        ZStack {
+            Color.black.opacity(0.5).ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Casual mode").font(.mad(30, .bold)).foregroundColor(theme.ink).accessibilityAddTraits(.isHeader)
+                Body(text: "Tiles you move into the right place stay free, with no dot and no lock. You can move them again any time, and nothing tells you they are right.")
+                Body(text: "Turn casual mode off and a correct tile gets a dot and locks in place on early boards.")
+                Chips(items: ["Off", "On"], selected: locking ? 0 : 1) { i in m.update { $0.lock = i == 0 } }
+                PillButton(title: "Done", filled: true) { m.update { $0.cas = true } }
+                Body(text: "You can change this any time in You, under Casual mode.", size: 14)
+            }
+            .padding(24)
+            .frame(maxWidth: 420)
+            .background(RoundedRectangle(cornerRadius: 24).fill(theme.bg))
+            .overlay(RoundedRectangle(cornerRadius: 24).stroke(theme.ink, lineWidth: 2))
+            .padding(20)
+        }
+        .accessibilityAddTraits(.isModal)
     }
 }

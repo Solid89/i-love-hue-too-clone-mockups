@@ -113,7 +113,7 @@ const VIEWS={
    ${canSave?'':'<p class="b">This browser is not letting Madder save. Turn off private browsing, or open it from your Home Screen.</p>'}
    ${standalone()?'':`<section class="note"><h2>Put Madder on your Home Screen</h2><p>${ios?'In Safari, tap Share, then Add to Home Screen. Open Madder from its new icon and play there: the icon keeps its own progress, separate from Safari.':'In Chrome, open the menu and tap Add to Home screen or Install app. Then open Madder from its new icon.'} After it has opened once, it works with no internet.</p>${installer?'<button class="btn fill" data-act="install">Install Madder</button>':''}</section>`}
    <section class="note"><h2>Moving tiles</h2><div class="filters"><button class="btn sm" data-tap="0" aria-pressed="${!pl.tap}">Drag</button><button class="btn sm" data-tap="1" aria-pressed="${!!pl.tap}">Tap</button></div><p>${pl.tap?'Tap one tile, then another, to swap them. Dragging still works too.':'Drag a tile onto another to swap them.'}</p></section>
-   <section class="note"><h2>Lock correct tiles</h2><div class="filters"><button class="btn sm" data-lock="0" aria-pressed="${!pl.lock}">Off</button><button class="btn sm" data-lock="1" aria-pressed="${!!pl.lock}">On</button></div><p>${pl.lock?'On early boards, a tile you move into the right place gets a dot and stays there.':'A tile you move into the right place stays free to move again, with nothing to show it is right.'}</p></section>
+   <section class="note"><h2>Casual mode</h2>${casualChips(pl)}<p>${casualText(pl)}</p></section>
    <section class="note"><h2>Tile sounds</h2><div class="filters"><button class="btn sm" data-sound="1" aria-pressed="${!pl.mute}">On</button><button class="btn sm" data-sound="0" aria-pressed="${!!pl.mute}">Off</button></div></section>
    <section class="note"><h2>Music</h2><div class="filters">${['Off','Soft','Fuller'].map((t,i)=>`<button class="btn sm" data-music="${i}" aria-pressed="${(pl.music??1)===i}">${t}</button>`).join('')}</div></section>
    ${tabOpen(pl,'mix')?`<section class="note"><h2>Board size</h2><div class="filters"><button class="btn sm" data-full="0" aria-pressed="${!pl.full}">Match my level</button><button class="btn sm" data-full="1" aria-pressed="${!!pl.full}">Always full</button></div><p>${pl.full?'Daily, event and mixed boards leave every tile for you to sort.':'Daily, event and mixed boards start with more tiles in place, and grow as you move along the path.'}</p></section>`:''}
@@ -232,7 +232,10 @@ function openBoard(id,again){ const pl=me(); if(playing) clearTimeout(playing.ti
 
 // ---- moving between screens
 const view=()=>{ const v=location.hash.slice(1); const home=pathDone(me())<LAST||!tabOpen(me(),'today')?'path':'today'; return VIEWS[v]&&tabOpen(me(),v)?v:home; };
-function render(){ const v=view(); if(v!=='play'){ if(playing) clearTimeout(playing.timer); playing=null; } VIEWS[v](); }
+const casualChips=(pl)=>`<div class="filters"><button class="btn sm" data-lock="1" aria-pressed="${!!pl.lock}">Off</button><button class="btn sm" data-lock="0" aria-pressed="${!pl.lock}">On</button></div>`;
+const casualText=(pl)=>pl.lock?'Casual mode is off. On early boards, a tile you move into the right place gets a dot and stays there.':'Casual mode is on. A tile you move into the right place stays free to move again, with no dot and nothing to show it is right. Turn it off if you want correct tiles to lock in place.';
+function casualPop(){ const pl=me(); if(view()!=='path'||pathDone(pl)<5||pl.cas) return; app.insertAdjacentHTML('beforeend',`<div class="pop" id="pop"><section role="dialog" aria-modal="true" aria-labelledby="pt"><h2 id="pt">Casual mode</h2><p>Tiles you move into the right place stay free, with no dot and no lock. You can move them again any time, and nothing tells you they are right.</p><p>Turn casual mode off and a correct tile gets a dot and locks in place on early boards.</p>${casualChips(pl)}<button class="btn fill" data-act="casualdone" id="popok">Done</button><p class="sm">You can change this any time in You, under Casual mode.</p></section></div>`); const ok=$('#popok'); if(ok) ok.focus(); }
+function render(){ const v=view(); if(v!=='play'){ if(playing) clearTimeout(playing.timer); playing=null; } VIEWS[v](); casualPop(); }
 function go(v){ if(view()===v) render(); else location.hash=v; }
 function keep(){ const m=$('main'),y=m?m.scrollTop:0; render(); const n=$('main'); if(n) n.scrollTop=y; }
 app.addEventListener('click',(e)=>{ const t=e.target.closest('[data-nav],[data-go],[data-act],[data-pig],[data-group],[data-corner],[data-use],[data-shape],[data-size],[data-player],[data-bg],[data-tap],[data-lock],[data-music],[data-sound],[data-full],[data-fin],[data-stab],[data-kind],[data-chap],[data-petal]'); if(!t||t.disabled) return; const d=t.dataset,pl=me();
@@ -256,6 +259,7 @@ function act(a,pl){
   if(a==='close') go(from); else if(a==='again'){ openBoard(playing.b.id,true); render(); }
   else if(a==='place'){ const q=helpMove(playing.b,playing.p); if(q&&playing.u<PLACES&&!playing.show) swap(q[0],q[1],true); }
   else if(a==='undo') undo(); else if(a==='ready') endLook(); else if(a==='more'){ galMore+=24; keep(); }
+  else if(a==='casualdone'){ me().cas=true; save(); render(); }
   else if(a==='openall'){ pl.open=true; save(); flash='Everything is open.'; render(); }
   else if(a==='petals'){ petalAll=!petalAll; keep(); }
   else if(a==='mixwith'){ pl.mix.cs[corner]=shelfAt; save(); go('mix'); }

@@ -89,12 +89,14 @@ public struct Player: Codable, Equatable {
     public var fin: Int?
     /// "Lock correct tiles": on early boards a tile moved into place gets a dot and stays. Off unless the player turns it on.
     public var lock: Bool?
+    /// The casual mode card has been shown.
+    public var cas: Bool?
 
     public init(name: String, since: String, found: [String: String], mix: MixSetup) {
         self.name = name; self.since = since; self.found = found; self.mix = mix
     }
 
-    enum CodingKeys: String, CodingKey { case name, pv, endless, jar, star, since, found, done, prog, mix, bg, had, open, full, tap, mute, music, fin, lock }
+    enum CodingKeys: String, CodingKey { case name, pv, endless, jar, star, since, found, done, prog, mix, bg, had, open, full, tap, mute, music, fin, lock, cas }
 
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -117,6 +119,7 @@ public struct Player: Codable, Equatable {
         music = try c.decodeIfPresent(Int.self, forKey: .music)
         fin = try c.decodeIfPresent(Int.self, forKey: .fin)
         lock = try c.decodeIfPresent(Bool.self, forKey: .lock)
+        cas = try c.decodeIfPresent(Bool.self, forKey: .cas)
     }
 }
 

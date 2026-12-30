@@ -28,9 +28,9 @@ struct YouView: View {
                 Body(text: pl.tap == true ? "Tap one tile, then another, to swap them." : "Drag a tile onto another to swap them.", size: 15)
             }
             NoteCard {
-                Heading(text: "Lock correct tiles")
-                Chips(items: ["Off", "On"], selected: pl.lock == true ? 1 : 0) { i in m.update { $0.lock = i == 1 } }
-                Body(text: pl.lock == true ? "On early boards, a tile you move into the right place gets a dot and stays there." : "A tile you move into the right place stays free to move again, with nothing to show it is right.", size: 15)
+                Heading(text: "Casual mode")
+                Chips(items: ["Off", "On"], selected: pl.lock == true ? 0 : 1) { i in m.update { $0.lock = i == 0 } }
+                Body(text: casualText(pl.lock == true), size: 15)
             }
             NoteCard {
                 Heading(text: "Sound")
@@ -140,4 +140,10 @@ struct YouView: View {
             note = "That doesn’t look like a Madder code."
         }
     }
+}
+
+func casualText(_ locking: Bool) -> String {
+    locking
+        ? "Casual mode is off. On early boards, a tile you move into the right place gets a dot and stays there."
+        : "Casual mode is on. A tile you move into the right place stays free to move again, with no dot and nothing to show it is right. Turn it off if you want correct tiles to lock in place."
 }
