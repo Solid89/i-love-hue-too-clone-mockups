@@ -33,6 +33,12 @@ struct YouView: View {
                 Body(text: casualText(pl.lock == true), size: 15)
             }
             NoteCard {
+                Heading(text: "Reminders")
+                Chips(items: ["Off", "On"], selected: pl.notify == true ? 1 : 0) { i in m.setNotify(i == 1) }
+                Body(text: pl.notify == true ? "A quiet reminder a day, three days and a week after you last played, at six in the evening. Then nothing more until you play again." : "Off. Turn it on for a few gentle reminders when you have been away. They stay on this device.", size: 15)
+                if m.notifyDenied { Body(text: "Notifications are off for Madder in iOS Settings. Turn them on there, then try again.", bold: true, size: 15) }
+            }
+            NoteCard {
                 Heading(text: "Sound")
                 Chips(items: ["Tile sounds on", "Tile sounds off"], selected: pl.mute == true ? 1 : 0) { i in
                     m.update { $0.mute = i == 1 }
@@ -123,7 +129,27 @@ struct YouView: View {
                     PillButton(title: "Load into \(pl.name)", small: true, enabled: !code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) { load() }
                 }
             }
-            Body(text: "Madder keeps everything on this device. Nothing is sent anywhere.", size: 14)
+            NoteCard {
+                Heading(text: "iCloud")
+                Body(text: m.cloud.available ? "Your progress and settings follow you to your other iPhone and iPad signed in to the same iCloud account. Nothing is ever replaced: progress from each device is added together." : "Signed out of iCloud, so progress stays on this device. Sign in under iOS Settings to sync.", size: 15)
+                if !m.cloud.problem.isEmpty { Body(text: m.cloud.problem, bold: true, size: 15) }
+            }
+            NoteCard {
+                Heading(text: "Game Center")
+                let list = e.achievements(pl)
+                Body(text: "\(list.filter { $0.done }.count) of \(list.count) achievements. " + (m.gcSignedIn ? "Signed in to Game Center." : "Not signed in to Game Center."), size: 15)
+                if m.gcSignedIn { PillButton(title: "Show in Game Center", small: true) { m.gameCenter.showAchievements() } }
+                ForEach(0..<list.count, id: \.self) { k in
+                    HStack(alignment: .top, spacing: 10) {
+                        Text(list[k].done ? "✓" : "\(Int(list[k].percent))%").font(.mad(15, .semibold)).foregroundColor(theme.ink).frame(width: 44, alignment: .leading)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(list[k].def.name).font(.mad(16, .semibold)).foregroundColor(theme.ink)
+                            Text(list[k].def.text).font(.mad(14)).foregroundColor(theme.sub)
+                        }
+                    }
+                }
+            }
+            Body(text: "Madder keeps your progress on your devices. It is not sent anywhere except your own iCloud and Game Center, if you use them.", size: 14)
         })
     }
 

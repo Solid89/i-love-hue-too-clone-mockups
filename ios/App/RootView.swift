@@ -11,8 +11,8 @@ struct MadderApp: App {
             RootView()
                 .environmentObject(model)
                 .onChange(of: phase) { p in
-                    if p == .active { model.refreshDay(); model.applyAudio() }
-                    else { model.pauseAudio(); model.save() }
+                    if p == .active { model.refreshDay(); model.applyAudio(); model.cloud.pull(); model.reportGameCenter() }
+                    else { model.pauseAudio(); model.save(); model.refreshReminders() }
                 }
         }
     }

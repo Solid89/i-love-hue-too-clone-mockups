@@ -12,3 +12,4 @@ xcuserdata/
 *.xcodeproj
 DerivedData/
 ios/App/Info.plist
+ios/App/Madder.entitlements

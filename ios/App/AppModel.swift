@@ -38,6 +38,11 @@ final class AppModel: ObservableObject {
     private var flightCount = 0
     private func fly(_ q: (Int, Int)) { flightCount += 1; flight = Flight(n: flightCount, a: q.0, b: q.1) }
     let sound = SoundPlayer()
+    let cloud = CloudSync()
+    let notifier = Notifier()
+    let gameCenter = GameCenter()
+    @Published var gcSignedIn = false
+    @Published var notifyDenied = false
     private let fileURL: URL
     private var lookTask: Task<Void, Never>?
     var canSave = true
@@ -56,6 +61,48 @@ final class AppModel: ObservableObject {
         store.players[store.cur] = p
         save()
         applyAudio()
+        cloud.onRemote = { [weak self] data in Task { @MainActor in self?.receive(data) } }
+        cloud.start()
+        gameCenter.onChange = { [weak self] on in Task { @MainActor in self?.gcSignedIn = on; self?.reportGameCenter() } }
+        gameCenter.start()
+        refreshReminders()
+    }
+
+    /// Joins a save from iCloud with this one.
+    private func receive(_ data: Data) {
+        let remote = e.decodeStore(data, today: today)
+        let joined = e.mergeStores(store, remote)
+        if e.encodeStore(joined) == e.encodeStore(store) { return }
+        let cur = store.cur
+        store = joined
+        store.cur = joined.players[cur] != nil ? cur : joined.players.keys.sorted().first!
+        previews = [:]
+        save()
+        applyAudio()
+        refreshReminders()
+        reportGameCenter()
+    }
+
+    func reportGameCenter() { gameCenter.report(e, pl) }
+
+    /// Puts the reminders in line with the setting, counted from now.
+    func refreshReminders() { notifier.schedule(e.reminders(pl)) }
+
+    func setNotify(_ on: Bool) {
+        notifyDenied = false
+        if !on {
+            update { $0.notify = false }
+            refreshReminders()
+            return
+        }
+        notifier.requestAccess { [weak self] granted in
+            Task { @MainActor in
+                guard let self = self else { return }
+                self.update { $0.notify = granted }
+                self.notifyDenied = !granted
+                self.refreshReminders()
+            }
+        }
     }
 
     /// Runs something on the main actor a little later.
@@ -76,6 +123,7 @@ final class AppModel: ObservableObject {
     func save() {
         let data = e.encodeStore(store)
         do { try data.write(to: fileURL, options: .atomic) } catch { canSave = false }
+        cloud.push(data)
     }
 
     func tabOpen(_ t: Tab) -> Bool { e.tabOpen(pl, t.rawValue) }
@@ -151,6 +199,7 @@ final class AppModel: ObservableObject {
         pl = p
         let l = s.b.labs[s.p[b]][0]
         if r == .solved {
+            reportGameCenter()
             sound.note(lightness: l, volume: 0.026, right: false, after: 0.16)
             Haptics.land()
             let star = s.star
@@ -188,6 +237,7 @@ final class AppModel: ObservableObject {
         pl = p
         let l = s.b.labs[s.p[q.1]][0]
         if s.done {
+            reportGameCenter()
             let star = s.star, board = s.b
             after(0.8) { [weak self] in
                 self?.sound.fanfare(board: board, star: star)
@@ -211,7 +261,9 @@ final class AppModel: ObservableObject {
 
     func update(_ change: (inout Player) -> Void) {
         var p = pl
+        let before = p.settingsSignature
         change(&p)
+        if p.settingsSignature != before { p.mod = Date().timeIntervalSince1970 }
         pl = p
         session?.lockOn = p.lock == true
     }

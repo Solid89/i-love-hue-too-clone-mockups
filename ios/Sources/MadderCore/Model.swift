@@ -91,12 +91,16 @@ public struct Player: Codable, Equatable {
     public var lock: Bool?
     /// The casual mode card has been shown.
     public var cas: Bool?
+    /// Gentle reminders on this device. Off until the player turns them on.
+    public var notify: Bool?
+    /// When settings last changed (seconds since 1970), so the newest settings win across devices.
+    public var mod: Double?
 
     public init(name: String, since: String, found: [String: String], mix: MixSetup) {
         self.name = name; self.since = since; self.found = found; self.mix = mix
     }
 
-    enum CodingKeys: String, CodingKey { case name, pv, endless, jar, star, since, found, done, prog, mix, bg, had, open, full, tap, mute, music, fin, lock, cas }
+    enum CodingKeys: String, CodingKey { case name, pv, endless, jar, star, since, found, done, prog, mix, bg, had, open, full, tap, mute, music, fin, lock, cas, notify, mod }
 
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -120,6 +124,8 @@ public struct Player: Codable, Equatable {
         fin = try c.decodeIfPresent(Int.self, forKey: .fin)
         lock = try c.decodeIfPresent(Bool.self, forKey: .lock)
         cas = try c.decodeIfPresent(Bool.self, forKey: .cas)
+        notify = try c.decodeIfPresent(Bool.self, forKey: .notify)
+        mod = try c.decodeIfPresent(Double.self, forKey: .mod)
     }
 }
 

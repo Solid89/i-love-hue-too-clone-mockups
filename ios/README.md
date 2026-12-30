@@ -23,6 +23,14 @@ In Xcode:
 
 To check the rules first: `swift test` inside `ios/` (about 40 seconds).
 
+## iCloud, Game Center and reminders
+
+- **iCloud sync** uses iCloud's key-value store. The save is joined with what is already there and never replaced. The newest settings win. Two different people who share a slot stay apart.
+- **Game Center** reports 18 achievements and 3 leaderboards. Their ids are in `Sources/MadderCore/Services.swift`: `madder.first`, `madder.boards100` and so on, and `madder.lb.stars`, `madder.lb.pigments`, `madder.lb.endless`. Create each in App Store Connect with exactly those ids. An achievement is worth a point value of your choice. Each fills from 0 to 100 percent.
+- **Reminders** are local only and opt-in: at most three (a day, three days and a week after the last play, at 6 pm), then nothing.
+
+For these to work in Xcode: select the **Madder** target, **Signing & Capabilities**, and check that **iCloud** (Key-value storage) and **Game Center** are listed. `xcodegen` writes them in from `project.yml`. The App ID must have both capabilities turned on in your Apple Developer account.
+
 ## What has and has not been checked
 
 The rules library is tested. The screens were written on a Linux machine with no Xcode, so **the app has never been compiled or run**. Expect a few compile errors on the first build. Typical ones are a misspelled name or a type Swift cannot work out. They are small, and each one names its file and line. If you hit one, send the error text back and it can be fixed.
