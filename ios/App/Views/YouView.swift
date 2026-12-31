@@ -141,6 +141,13 @@ struct YouView: View {
                 if m.gcSignedIn { PillButton(title: "Show in Game Center", small: true) { m.gameCenter.showAchievements() } }
                 if m.tabOpen(.shelf) { PillButton(title: "See all awards", small: true) { m.shelfTab = .awards; m.tab = .shelf } }
             }
+            NoteCard {
+                Heading(text: "Privacy and support")
+                Link("Privacy", destination: URL(string: "https://solid89.github.io/i-love-hue-too-clone-mockups/privacy.html")!)
+                    .font(.mad(17, .semibold)).foregroundColor(theme.ink)
+                Link("Support", destination: URL(string: "https://solid89.github.io/i-love-hue-too-clone-mockups/support.html")!)
+                    .font(.mad(17, .semibold)).foregroundColor(theme.ink)
+            }
             Body(text: "Madder keeps your progress on your devices. It is not sent anywhere except your own iCloud and Game Center, if you use them.", size: 14)
         })
     }
