@@ -13,3 +13,9 @@ kotlin {
         commonTest.dependencies { implementation(kotlin("test")) }
     }
 }
+
+// Lets a script hand the tests a code made by another game, and collect the code this engine makes.
+tasks.withType<Test> {
+    for (k in listOf("MADDER_CODE_OUT", "MADDER_SWIFT_CODE")) System.getenv(k)?.let { systemProperty(k, it) }
+    outputs.upToDateWhen { false }
+}

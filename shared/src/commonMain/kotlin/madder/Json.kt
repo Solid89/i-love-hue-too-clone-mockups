@@ -79,7 +79,7 @@ fun parseJson(text: String): J {
     return v
 }
 
-fun J.write(): String {
+fun J.write(sorted: Boolean = false): String {
     val b = StringBuilder()
     fun num(d: Double) { if (d == kotlin.math.floor(d) && kotlin.math.abs(d) < 1e15) b.append(d.toLong()) else b.append(d) }
     fun s(x: String) {
@@ -94,7 +94,7 @@ fun J.write(): String {
             is J.Num -> num(j.v)
             is J.Str -> s(j.v)
             is J.Arr -> { b.append('['); j.v.forEachIndexed { k, x -> if (k > 0) b.append(','); go(x) }; b.append(']') }
-            is J.Obj -> { b.append('{'); var f = true; for ((k, x) in j.v) { if (!f) b.append(','); f = false; s(k); b.append(':'); go(x) }; b.append('}') }
+            is J.Obj -> { b.append('{'); var f = true; for ((k, x) in (if (sorted) j.v.toSortedMap() else j.v)) { if (!f) b.append(','); f = false; s(k); b.append(':'); go(x) }; b.append('}') }
         }
     }
     go(this)
