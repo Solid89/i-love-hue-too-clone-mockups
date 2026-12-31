@@ -1,8 +1,9 @@
 // Watches real drags frame by frame: nothing may jump, and the win waits for the last tile to land.
+const NOSPLASH=()=>document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementById('splash');if(s)s.remove()}); // the title page is tested in awards.js
 const {chromium,devices}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const R=path.join(__dirname,'..'),O=__dirname+'/output/';fs.mkdirSync(O,{recursive:true});
 const T={html:'text/html',js:'text/javascript',css:'text/css',woff2:'font/woff2'},ok=(n,c)=>{console.log(c?'ok  ':'FAIL',n);if(!c)process.exitCode=1};
 (async()=>{const srv=http.createServer((q,r)=>{const f=q.url==='/'?'/index.html':q.url;fs.readFile(path.join(R,f),(e,d)=>{r.writeHead(e?404:200,{'content-type':T[f.split('.').pop()]||'text/plain'});r.end(e?'':d)})});await new Promise(r=>srv.listen(8127,r));const b=await chromium.launch();const{defaultBrowserType,...ip}=devices['iPhone 13'];
-const run=async(n,o)=>{const c=await b.newContext(o),p=await c.newPage();p.on('pageerror',e=>ok(n+' page error '+e.message,false));await p.goto('http://localhost:8127/');const E=(f,a)=>p.evaluate(f,a);
+const run=async(n,o)=>{const c=await b.newContext(o),p=await c.newPage().then(async(q_)=>{await q_.addInitScript(NOSPLASH);return q_});p.on('pageerror',e=>ok(n+' page error '+e.message,false));await p.goto('http://localhost:8127/');const E=(f,a)=>p.evaluate(f,a);
  const open=async id=>{await E(id=>{for(let i=1;i<60;i++)me().done['p:'+i]=5;from='path';openBoard(id);go('play')},id);await p.waitForFunction(()=>document.querySelector('#board svg'));await p.waitForTimeout(1100)};
  const at=i=>E(i=>{const m=svg.getScreenCTM(),q=spot(i);return[q[0]*m.a+m.e,q[1]*m.d+m.f]},i);
  // records where the moving tiles are drawn on every frame

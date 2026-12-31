@@ -1,9 +1,10 @@
 // Dragging a tile must not move the page, at phone and iPad sizes, in every direction.
+const NOSPLASH=()=>document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementById('splash');if(s)s.remove()}); // the title page is tested in awards.js
 const {chromium,devices}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const R=path.join(__dirname,'..');
 const T={html:'text/html',js:'text/javascript',css:'text/css',woff2:'font/woff2'};const ok=(n,c)=>{console.log(c?'ok  ':'FAIL',n);if(!c)process.exitCode=1};
 (async()=>{const srv=http.createServer((q,r)=>{const f=q.url==='/'?'/index.html':q.url;fs.readFile(path.join(R,f),(e,d)=>{r.writeHead(e?404:200,{'content-type':T[f.split('.').pop()]||'text/plain'});r.end(d)})}).listen(0);const u='http://localhost:'+srv.address().port+'/';
 const b=await chromium.launch();
-for(const [name,dev] of [['phone','iPhone 13'],['ipad','iPad (gen 7)']]){const {defaultBrowserType,...d}=devices[dev];const c=await b.newContext({...d});const p=await c.newPage();p.on('pageerror',e=>ok(name+' page error '+e.message,false));await p.goto(u);await p.waitForFunction(()=>window.playing!==undefined||typeof openBoard==='function');
+for(const [name,dev] of [['phone','iPhone 13'],['ipad','iPad (gen 7)']]){const {defaultBrowserType,...d}=devices[dev];const c=await b.newContext({...d});const p=await c.newPage().then(async(q_)=>{await q_.addInitScript(NOSPLASH);return q_});p.on('pageerror',e=>ok(name+' page error '+e.message,false));await p.goto(u);await p.waitForFunction(()=>window.playing!==undefined||typeof openBoard==='function');
  await p.evaluate(()=>{from='path';openBoard('p:60');go('play');if(view()==='play')render()});await p.waitForTimeout(400);
  ok(name+' board is touch-action none',await p.evaluate(()=>{const e=document.querySelector('.board svg polygon[data-i]');return getComputedStyle(e).touchAction==='none'&&getComputedStyle(document.querySelector('.board')).touchAction==='none'}));
  const g=await p.evaluate(()=>{const r=document.querySelector('.board').getBoundingClientRect();const L=playing.b.geo.c.map((_,i)=>i).filter(i=>!stuck(i));const e=polys[L[0]].getBoundingClientRect();return{x:e.x+e.width/2,y:e.y+e.height/2,top:r.top,bottom:r.bottom}});
