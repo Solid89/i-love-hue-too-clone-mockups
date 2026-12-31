@@ -24,6 +24,7 @@ struct TodayView: View {
 
         Screen(left: {
             Title(text: (parts.first ?? "") + ",\n" + (parts.count > 1 ? parts[1] : ""), size: 36)
+            streakLine(pl)
             Button(action: { m.open(id) }) { AutoMosaic(board: b, perm: m.look(id)).frame(height: 300) }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Open today's board")
@@ -84,6 +85,24 @@ struct TodayView: View {
                 .buttonStyle(.plain)
             }
         })
+    }
+
+    @ViewBuilder
+    private func streakLine(_ pl: Player) -> some View {
+        let n = m.e.streak(pl, today: m.today)
+        let safe = m.e.playedOn(pl, today: m.today)
+        if n > 0 {
+            HStack(spacing: 10) {
+                Text("\(n)").font(.mad(28, .bold)).foregroundColor(.white)
+                    .frame(minWidth: 56, minHeight: 42).padding(.horizontal, 16)
+                    .background(Capsule().fill(Color(hex: "#161616")))
+                    .overlay(Capsule().stroke(Color.white, lineWidth: 2))
+                Text(safe ? "day streak. Today is done." : "day streak. Finish a board today to keep it.")
+                    .font(.mad(16, .semibold)).foregroundColor(theme.ink)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("\(n) day streak. \(safe ? "Today is done." : "Finish a board today to keep it.")")
+        }
     }
 
     private func earlierDays(since: String, today: String) -> [String] {

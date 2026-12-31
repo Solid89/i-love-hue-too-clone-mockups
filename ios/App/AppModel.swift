@@ -14,7 +14,7 @@ enum Tab: String, CaseIterable {
         }
     }
 }
-enum ShelfTab { case pigs, sets, gallery }
+enum ShelfTab { case pigs, sets, awards, gallery }
 
 @MainActor
 final class AppModel: ObservableObject {
@@ -86,7 +86,7 @@ final class AppModel: ObservableObject {
     func reportGameCenter() { gameCenter.report(e, pl) }
 
     /// Puts the reminders in line with the setting, counted from now.
-    func refreshReminders() { notifier.schedule(e.reminders(pl)) }
+    func refreshReminders() { notifier.schedule(e.reminders(pl, today: today)) }
 
     func setNotify(_ on: Bool) {
         notifyDenied = false
@@ -104,6 +104,17 @@ final class AppModel: ObservableObject {
             }
         }
     }
+
+    // ---- awards and streak
+
+    func awardIDs(_ p: Player) -> Set<String> { Set(e.achievements(p).filter { $0.done }.map { $0.def.id }) }
+
+    /// Adds a line to the win panel for each achievement the board just earned.
+    private func addAwardNews(_ s: inout PlaySession, _ p: Player, _ had: Set<String>) {
+        for a in e.achievements(p) where a.done && !had.contains(a.def.id) { s.news.append("Achievement: \(a.def.name)") }
+    }
+
+    var streak: Int { e.streak(pl, today: today) }
 
     /// Runs something on the main actor a little later.
     private func after(_ seconds: Double, _ block: @escaping @MainActor () -> Void) {
@@ -193,8 +204,10 @@ final class AppModel: ObservableObject {
     func swap(_ a: Int, _ b: Int, helped: Bool = false) -> SwapResult {
         guard var s = session else { return .ignored }
         var p = pl
+        let had = awardIDs(p)
         let r = e.swap(&s, &p, a, b, helped: helped, today: today)
         if r == .ignored { return r }
+        if r == .solved { addAwardNews(&s, p, had) }
         session = s
         pl = p
         let l = s.b.labs[s.p[b]][0]
@@ -231,7 +244,9 @@ final class AppModel: ObservableObject {
     func place() -> (Int, Int)? {
         guard var s = session else { return nil }
         var p = pl
+        let had = awardIDs(p)
         guard let q = e.place(&s, &p, today: today) else { return nil }
+        if s.done { addAwardNews(&s, p, had) }
         // place() already moved the tiles; the session it changed is the one we keep
         session = s
         pl = p

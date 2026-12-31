@@ -166,6 +166,7 @@ private struct Side: View {
             }
         }
         Body(text: summary(b, pl))
+        if s.fresh, m.streak >= 2 { Body(text: "\(m.streak) days in a row.", bold: true) }
         ForEach(s.news, id: \.self) { Body(text: $0, bold: true) }
         VStack(spacing: 10) {
             if let n = next { PillButton(title: n.label, filled: true) { m.open(n.id) } }

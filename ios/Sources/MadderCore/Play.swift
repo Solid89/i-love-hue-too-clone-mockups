@@ -71,6 +71,7 @@ extension Engine {
         if solved(s.b, s.p) {
             s.p = Array(0..<s.b.n)
             let was = pathDone(pl), had = earned(pl)
+            playedToday(&pl, today: today)
             s.star = s.m <= target(s.b) && s.u == 0 && s.k == 0
             s.got = finish(&pl, s.b.id, moves: s.m, today: today, star: s.star)
             let now = pathDone(pl)

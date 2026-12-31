@@ -5,7 +5,7 @@ import Foundation
 
 // ---- Game Center
 
-public enum Metric { case boards, path, stars, pigments, sets, endless, weekends }
+public enum Metric { case streak, boards, path, stars, pigments, sets, endless, weekends }
 
 public struct AchievementDef {
     public let id: String, name: String, text: String
@@ -32,6 +32,9 @@ public let ACHIEVEMENTS: [AchievementDef] = [
     AchievementDef(id: "madder.sets9", name: "Every set", text: "Finish all 9 pigment sets.", goal: 9, metric: .sets),
     AchievementDef(id: "madder.weekend1", name: "A weekend", text: "Finish all three boards of a weekend.", goal: 1, metric: .weekends),
     AchievementDef(id: "madder.weekend6", name: "Six weekends", text: "Finish six weekends.", goal: 6, metric: .weekends),
+    AchievementDef(id: "madder.streak3", name: "Three days running", text: "Finish a board three days in a row.", goal: 3, metric: .streak),
+    AchievementDef(id: "madder.streak7", name: "A week running", text: "Finish a board seven days in a row.", goal: 7, metric: .streak),
+    AchievementDef(id: "madder.streak30", name: "A month running", text: "Finish a board thirty days in a row.", goal: 30, metric: .streak),
     AchievementDef(id: "madder.endless25", name: "Endless", text: "Finish 25 endless boards.", goal: 25, metric: .endless),
 ]
 
@@ -52,6 +55,7 @@ public struct AchievementState {
 extension Engine {
     public func value(_ m: Metric, _ pl: Player) -> Int {
         switch m {
+        case .streak: return pl.run?.best ?? 0
         case .boards: return pl.done.count + pl.endless
         case .path: return pathDone(pl)
         case .stars: return pl.star.count
@@ -83,9 +87,12 @@ public struct PlannedReminder: Equatable {
 extension Engine {
     /// The reminders to have waiting, counted from the last time the player played.
     /// At most three, a day, three days and a week out. After that, nothing: no nagging.
-    public func reminders(_ pl: Player) -> [PlannedReminder] {
+    public func reminders(_ pl: Player, today: String) -> [PlannedReminder] {
         if pl.notify != true { return [] }
-        let first = isOpen(pl, "quick")
+        let run = streak(pl, today: today)
+        let first = run >= 2
+            ? PlannedReminder(afterDays: 1, title: "Keep your streak going", body: "You are \(run) days in. One board keeps it.")
+            : isOpen(pl, "quick")
             ? PlannedReminder(afterDays: 1, title: "Today’s board is ready", body: "A fresh board is waiting. It only takes a minute.")
             : PlannedReminder(afterDays: 1, title: "Your next level is waiting", body: "Pick up where you left off.")
         let gift = nextGift(pl)
@@ -142,4 +149,28 @@ extension Engine {
         }
         return out
     }
+}
+
+// ---- streak
+
+extension Engine {
+    /// Call when a board is finished. Today counts once, however many boards are finished.
+    public func playedToday(_ pl: inout Player, today: String) {
+        let d = dayNum(today)
+        var r = pl.run ?? Streak(last: -1, n: 0, best: 0)
+        if r.last == d { return }
+        r.n = r.last == d - 1 ? r.n + 1 : 1
+        r.last = d
+        r.best = max(r.best, r.n)
+        pl.run = r
+    }
+
+    /// The run now: it holds through today and tomorrow, and is over after that.
+    public func streak(_ pl: Player, today: String) -> Int {
+        guard let r = pl.run, dayNum(today) - r.last <= 1 else { return 0 }
+        return r.n
+    }
+
+    /// True when the player has finished a board today, so today's run is safe.
+    public func playedOn(_ pl: Player, today: String) -> Bool { pl.run?.last == dayNum(today) }
 }

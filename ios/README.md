@@ -26,7 +26,7 @@ To check the rules first: `swift test` inside `ios/` (about 40 seconds).
 ## iCloud, Game Center and reminders
 
 - **iCloud sync** uses iCloud's key-value store. The save is joined with what is already there and never replaced. The newest settings win. Two different people who share a slot stay apart.
-- **Game Center** reports 18 achievements and 3 leaderboards. Their ids are in `Sources/MadderCore/Services.swift`: `madder.first`, `madder.boards100` and so on, and `madder.lb.stars`, `madder.lb.pigments`, `madder.lb.endless`. Create each in App Store Connect with exactly those ids. An achievement is worth a point value of your choice. Each fills from 0 to 100 percent.
+- **Game Center** reports 21 achievements and 3 leaderboards. Their ids are in `Sources/MadderCore/Services.swift`: `madder.first`, `madder.boards100` and so on, and `madder.lb.stars`, `madder.lb.pigments`, `madder.lb.endless`. Create each in App Store Connect with exactly those ids. An achievement is worth a point value of your choice. Each fills from 0 to 100 percent.
 - **Reminders** are local only and opt-in: at most three (a day, three days and a week after the last play, at 6 pm), then nothing.
 
 For these to work in Xcode: select the **Madder** target, **Signing & Capabilities**, and check that **iCloud** (Key-value storage) and **Game Center** are listed. `xcodegen` writes them in from `project.yml`. The App ID must have both capabilities turned on in your Apple Developer account.

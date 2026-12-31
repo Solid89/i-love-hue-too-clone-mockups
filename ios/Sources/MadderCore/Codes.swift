@@ -107,6 +107,12 @@ extension Engine {
         if o.open == true { pl.open = true }
         if let h = o.had { var m = pl.had ?? [:]; for (k, v) in h { m[k] = v }; pl.had = m }
         pl.endless = max(pl.endless, o.endless)
+        if let r = o.run {
+            if let l = pl.run {
+                let newer = r.last > l.last || (r.last == l.last && r.n > l.n) ? r : l
+                pl.run = Streak(last: newer.last, n: newer.n, best: max(l.best, r.best))
+            } else { pl.run = r }
+        }
         let n0 = pl.found.count
         for (k, v) in o.found where pl.found[k] == nil || (!v.isEmpty && v < pl.found[k]!) { pl.found[k] = v }
         for (k, v) in o.done where pl.done[k] == nil || v < pl.done[k]! { pl.done[k] = v }

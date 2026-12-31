@@ -67,6 +67,14 @@ public struct MixSetup: Codable, Equatable {
     }
 }
 
+/// Days in a row with at least one board finished.
+public struct Streak: Codable, Equatable {
+    public var last: Int   // day number of the latest day played
+    public var n: Int      // length of the run that ended on `last`
+    public var best: Int
+    public init(last: Int, n: Int, best: Int) { self.last = last; self.n = n; self.best = best }
+}
+
 /// Everything one player keeps. The keys match the web game's saved player, so one can be read as the other.
 public struct Player: Codable, Equatable {
     public var name: String
@@ -95,12 +103,13 @@ public struct Player: Codable, Equatable {
     public var notify: Bool?
     /// When settings last changed (seconds since 1970), so the newest settings win across devices.
     public var mod: Double?
+    public var run: Streak?
 
     public init(name: String, since: String, found: [String: String], mix: MixSetup) {
         self.name = name; self.since = since; self.found = found; self.mix = mix
     }
 
-    enum CodingKeys: String, CodingKey { case name, pv, endless, jar, star, since, found, done, prog, mix, bg, had, open, full, tap, mute, music, fin, lock, cas, notify, mod }
+    enum CodingKeys: String, CodingKey { case name, pv, endless, jar, star, since, found, done, prog, mix, bg, had, open, full, tap, mute, music, fin, lock, cas, notify, mod, run }
 
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -126,6 +135,7 @@ public struct Player: Codable, Equatable {
         cas = try c.decodeIfPresent(Bool.self, forKey: .cas)
         notify = try c.decodeIfPresent(Bool.self, forKey: .notify)
         mod = try c.decodeIfPresent(Double.self, forKey: .mod)
+        run = try c.decodeIfPresent(Streak.self, forKey: .run)
     }
 }
 

@@ -139,15 +139,7 @@ struct YouView: View {
                 let list = e.achievements(pl)
                 Body(text: "\(list.filter { $0.done }.count) of \(list.count) achievements. " + (m.gcSignedIn ? "Signed in to Game Center." : "Not signed in to Game Center."), size: 15)
                 if m.gcSignedIn { PillButton(title: "Show in Game Center", small: true) { m.gameCenter.showAchievements() } }
-                ForEach(0..<list.count, id: \.self) { k in
-                    HStack(alignment: .top, spacing: 10) {
-                        Text(list[k].done ? "✓" : "\(Int(list[k].percent))%").font(.mad(15, .semibold)).foregroundColor(theme.ink).frame(width: 44, alignment: .leading)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(list[k].def.name).font(.mad(16, .semibold)).foregroundColor(theme.ink)
-                            Text(list[k].def.text).font(.mad(14)).foregroundColor(theme.sub)
-                        }
-                    }
-                }
+                if m.tabOpen(.shelf) { PillButton(title: "See all awards", small: true) { m.shelfTab = .awards; m.tab = .shelf } }
             }
             Body(text: "Madder keeps your progress on your devices. It is not sent anywhere except your own iCloud and Game Center, if you use them.", size: 14)
         })

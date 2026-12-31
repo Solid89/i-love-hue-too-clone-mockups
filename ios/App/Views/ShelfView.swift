@@ -10,8 +10,8 @@ struct ShelfView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Chips(items: ["Pigments", "Sets", "Gallery"], selected: m.shelfTab == .pigs ? 0 : m.shelfTab == .sets ? 1 : 2) { i in
-                    m.shelfTab = i == 0 ? .pigs : i == 1 ? .sets : .gallery
+                Chips(items: ["Pigments", "Sets", "Awards", "Gallery"], selected: m.shelfTab == .pigs ? 0 : m.shelfTab == .sets ? 1 : m.shelfTab == .awards ? 2 : 3) { i in
+                    m.shelfTab = i == 0 ? .pigs : i == 1 ? .sets : i == 2 ? .awards : .gallery
                 }
                 Spacer(minLength: 0)
             }
@@ -19,6 +19,7 @@ struct ShelfView: View {
             switch m.shelfTab {
             case .pigs: PigmentsView()
             case .sets: SetsView()
+            case .awards: AwardsView()
             case .gallery: GalleryView()
             }
         }
@@ -233,6 +234,46 @@ struct GalleryView: View {
         case "x": return SHAPE_NAMES[a[1]] ?? "Mixed"
         case "e": return "\(EVENTS.first { $0.id == a[1] }?.name ?? "Event") \(a[3])"
         default: return dateText(a[1], weekday: false).components(separatedBy: " ").prefix(2).joined(separator: " ") + ", " + a[2]
+        }
+    }
+}
+
+struct AwardsView: View {
+    @EnvironmentObject var m: AppModel
+    @Environment(\.theme) var theme
+    var body: some View {
+        let list = m.e.achievements(m.pl)
+        let got = list.filter { $0.done }.count
+        let run = m.e.streak(m.pl, today: m.today)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Title(text: "Awards", size: 36)
+                Body(text: "\(got) of \(list.count) earned. Best streak \(m.pl.run?.best ?? 0) \((m.pl.run?.best ?? 0) == 1 ? "day" : "days"), now \(run).", bold: true)
+                ForEach(0..<list.count, id: \.self) { k in
+                    let a = list[k]
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(a.def.name).font(.mad(18, .semibold)).foregroundColor(theme.ink)
+                            Spacer()
+                            if a.done { StarIcon(size: 18) } else { Text("\(min(a.value, a.def.goal)) of \(a.def.goal)").font(.mad(15)).foregroundColor(theme.sub) }
+                        }
+                        Text(a.def.text).font(.mad(15)).foregroundColor(theme.sub)
+                        GeometryReader { g in
+                            ZStack(alignment: .leading) {
+                                Capsule().stroke(theme.line, lineWidth: 1.5)
+                                Capsule().fill(theme.ink).frame(width: max(0, g.size.width * CGFloat(a.percent / 100)))
+                            }
+                        }
+                        .frame(height: 10)
+                    }
+                    .padding(14)
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(a.done ? theme.ink : theme.line, lineWidth: a.done ? 2.5 : 1.5))
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("\(a.def.name). \(a.def.text) \(a.done ? "Earned" : "\(min(a.value, a.def.goal)) of \(a.def.goal)")")
+                }
+            }
+            .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 40)
+            .frame(maxWidth: 700).frame(maxWidth: .infinity)
         }
     }
 }

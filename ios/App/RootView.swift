@@ -20,6 +20,7 @@ struct MadderApp: App {
 
 struct RootView: View {
     @EnvironmentObject var m: AppModel
+    @State private var showTitle = true
 
     private var theme: Theme {
         let pl = m.pl
@@ -52,6 +53,7 @@ struct RootView: View {
                 if showCasual { CasualCard() }
             }
         }
+        .overlay { if showTitle { TitleView { showTitle = false }.transition(.opacity) } }
         .environment(\.theme, t)
         .preferredColorScheme(t.dark ? .dark : .light)
         .animation(.easeInOut(duration: 0.35), value: t.bgHex)
@@ -115,5 +117,44 @@ struct CasualCard: View {
             .padding(20)
         }
         .accessibilityAddTraits(.isModal)
+    }
+}
+
+/// The page shown for a moment when the game opens. Tap to go straight in.
+struct TitleView: View {
+    @EnvironmentObject var m: AppModel
+    @Environment(\.accessibilityReduceMotion) var calm
+    let done: () -> Void
+    @State private var shown = false
+    @State private var turn = 0
+
+    private let colors = ["#f3b32a", "#e4472f", "#d9477f", "#3338ad"]
+
+    var body: some View {
+        ZStack {
+            Color(hex: "#a05679").ignoresSafeArea()
+            VStack(spacing: 22) {
+                HatView(hat: m.e.hat, color: colors[turn % colors.count])
+                    .frame(width: 190, height: 150)
+                    .scaleEffect(shown || calm ? 1 : 0.7)
+                Text("Madder").font(.mad(56, .bold)).tracking(-2).foregroundColor(.white)
+                Text("Collect the colors of history").font(.mad(18)).foregroundColor(Color.white.opacity(0.9))
+            }
+            .opacity(shown || calm ? 1 : 0)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { done() }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Madder. Tap to start.")
+        .accessibilityAddTraits(.isButton)
+        .task {
+            if !calm { withAnimation(.spring(response: 0.7, dampingFraction: 0.7)) { shown = true } }
+            for _ in 0..<3 {
+                try? await Task.sleep(nanoseconds: 450_000_000)
+                withAnimation(.easeInOut(duration: 0.3)) { turn += 1 }
+            }
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            withAnimation(.easeOut(duration: 0.4)) { done() }
+        }
     }
 }

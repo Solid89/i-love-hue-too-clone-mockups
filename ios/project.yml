@@ -21,7 +21,8 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Madder
-        UILaunchScreen: {}
+        UILaunchScreen:
+          UIColorName: LaunchColor
         UIRequiresFullScreen: false
         UIAppFonts:
           - FamiljenGrotesk-Regular.ttf
