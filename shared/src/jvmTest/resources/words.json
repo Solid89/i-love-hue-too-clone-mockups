@@ -1,0 +1,1014 @@
+{
+ "sizes": {
+  "quick": 0,
+  "main": 1,
+  "long": 2
+ },
+ "shapeNames": {
+  "hat": "The hat",
+  "rhomb": "Rhombs",
+  "seed": "Sunflower",
+  "cairo": "Cairo",
+  "rose": "Rose",
+  "brick": "Herringbone",
+  "scale": "Scales",
+  "floret": "Florets",
+  "spiral": "Spiral",
+  "glass": "Glass"
+ },
+ "shapeNotes": {
+  "hat": "Every tile is the same shape, called the hat. It can cover a floor of any size and never fall into a repeating pattern.",
+  "rhomb": "Two diamonds, one wide and one narrow. Fitted together this way, they never settle into a repeating pattern.",
+  "seed": "The tiles spiral out the way seeds do in the head of a sunflower.",
+  "cairo": "Five-sided tiles, named after the paving on some streets in Cairo.",
+  "rose": "Rings of kites that open out like petals from the center.",
+  "brick": "Bricks laid in a zigzag, the way old wooden floors often are.",
+  "scale": "Rounded tiles that overlap in rows, like the scales of a fish.",
+  "floret": "Five-sided petals, set six to a flower.",
+  "spiral": "Curved tiles that wind out from a round center.",
+  "glass": "No two tiles are alike, as in a stained glass window."
+ },
+ "events": [
+  {
+   "id": "green",
+   "name": "First Green",
+   "m": 3,
+   "d": 20,
+   "text": "Twelve boards for the first days of spring, from dark soil to blossom. Each one you finish colors a petal.",
+   "stops": [
+    "#2b3a33",
+    "#2f7d57",
+    "#8fbf4f",
+    "#f0df72",
+    "#f3a3b8"
+   ],
+   "gifts": [
+    "Sap green",
+    "Cobalt green",
+    "Aureolin"
+   ],
+   "twist": "mirror"
+  },
+  {
+   "id": "noon",
+   "name": "High Noon",
+   "m": 6,
+   "d": 20,
+   "text": "Twelve boards for the longest days of the year, from noon to the last of the light. Each one you finish colors a petal.",
+   "stops": [
+    "#f6e27a",
+    "#f7a63a",
+    "#e8553a",
+    "#c23a7a",
+    "#3f3f9e"
+   ],
+   "gifts": [
+    "Cadmium yellow",
+    "Realgar",
+    "Cerulean"
+   ],
+   "twist": "single"
+  },
+  {
+   "id": "harvest",
+   "name": "Harvest",
+   "m": 9,
+   "d": 22,
+   "text": "Twelve boards for shorter days, from ripe grain to dusk. Each one you finish colors a petal.",
+   "stops": [
+    "#f0c04a",
+    "#dd7a2c",
+    "#b33a2a",
+    "#7a2440",
+    "#4a3a78"
+   ],
+   "gifts": [
+    "Raw sienna",
+    "Dragon's blood",
+    "Weld"
+   ],
+   "twist": "memory"
+  },
+  {
+   "id": "night",
+   "name": "The Long Night",
+   "m": 12,
+   "d": 21,
+   "text": "Twelve boards, starting on the longest night of the year. Each one you finish lights a petal, a little brighter than the last.",
+   "stops": [
+    "#1f2558",
+    "#55368f",
+    "#b64a7e",
+    "#ef7a50",
+    "#f7cc62"
+   ],
+   "gifts": [
+    "Lamp black",
+    "Egyptian blue",
+    "Orpiment"
+   ],
+   "twist": "lantern"
+  }
+ ],
+ "giftAt": [
+  4,
+  8,
+  12
+ ],
+ "chapters": [
+  {
+   "name": "First colors",
+   "from": 2,
+   "to": 7,
+   "want": 0.1,
+   "shapes": null,
+   "size": 0,
+   "stops": [
+    "#f3b32a",
+    "#e4472f"
+   ]
+  },
+  {
+   "name": "Across and down",
+   "from": 3,
+   "to": 10,
+   "want": 0.08,
+   "shapes": null,
+   "size": 0,
+   "stops": [
+    "#e4472f",
+    "#cf3a68"
+   ]
+  },
+  {
+   "name": "Cairo",
+   "from": 5,
+   "to": 11,
+   "want": 0.062,
+   "shapes": [
+    "cairo"
+   ],
+   "size": 0,
+   "stops": [
+    "#cf3a68",
+    "#7a3f9c"
+   ]
+  },
+  {
+   "name": "Sunflower",
+   "from": 6,
+   "to": 12,
+   "want": 0.056,
+   "shapes": [
+    "seed",
+    "cairo"
+   ],
+   "size": 0,
+   "stops": [
+    "#7a3f9c",
+    "#3338ad"
+   ]
+  },
+  {
+   "name": "Herringbone",
+   "from": 7,
+   "to": 14,
+   "want": 0.052,
+   "shapes": [
+    "brick",
+    "seed",
+    "cairo"
+   ],
+   "size": 0,
+   "stops": [
+    "#3338ad",
+    "#3b93c6"
+   ]
+  },
+  {
+   "name": "The hat",
+   "from": 8,
+   "to": 15,
+   "want": 0.048,
+   "shapes": [
+    "hat",
+    "brick",
+    "seed"
+   ],
+   "size": 0,
+   "stops": [
+    "#3b93c6",
+    "#43a99a"
+   ]
+  },
+  {
+   "name": "Rhombs",
+   "from": 9,
+   "to": 16,
+   "want": 0.045,
+   "shapes": [
+    "rhomb",
+    "hat",
+    "cairo",
+    "brick"
+   ],
+   "size": 0,
+   "stops": [
+    "#43a99a",
+    "#7db04f"
+   ]
+  },
+  {
+   "name": "Scales",
+   "from": 10,
+   "to": 17,
+   "want": 0.042,
+   "shapes": [
+    "scale",
+    "rhomb",
+    "seed",
+    "hat"
+   ],
+   "size": 0,
+   "stops": [
+    "#7db04f",
+    "#f3b32a"
+   ]
+  },
+  {
+   "name": "Rose",
+   "from": 11,
+   "to": 19,
+   "want": 0.04,
+   "shapes": [
+    "rose",
+    "scale",
+    "brick",
+    "rhomb"
+   ],
+   "size": 0,
+   "stops": [
+    "#f3b32a",
+    "#e4472f"
+   ]
+  },
+  {
+   "name": "Bigger boards",
+   "from": 12,
+   "to": 22,
+   "want": 0.036,
+   "shapes": [
+    "cairo",
+    "hat",
+    "seed",
+    "brick",
+    "scale"
+   ],
+   "size": 1,
+   "stops": [
+    "#e4472f",
+    "#cf3a68"
+   ]
+  },
+  {
+   "name": "Florets",
+   "from": 13,
+   "to": 24,
+   "want": 0.033,
+   "shapes": [
+    "floret",
+    "rose",
+    "rhomb",
+    "brick"
+   ],
+   "size": 1,
+   "stops": [
+    "#cf3a68",
+    "#7a3f9c"
+   ]
+  },
+  {
+   "name": "Wide open",
+   "from": 15,
+   "to": 26,
+   "want": 0.031,
+   "shapes": [
+    "hat",
+    "floret",
+    "scale",
+    "seed",
+    "cairo"
+   ],
+   "size": 1,
+   "stops": [
+    "#7a3f9c",
+    "#3338ad"
+   ]
+  },
+  {
+   "name": "Spiral",
+   "from": 17,
+   "to": 28,
+   "want": 0.029,
+   "shapes": [
+    "spiral",
+    "floret",
+    "rose",
+    "rhomb"
+   ],
+   "size": 1,
+   "stops": [
+    "#3338ad",
+    "#3b93c6"
+   ]
+  },
+  {
+   "name": "Turning",
+   "from": 19,
+   "to": 31,
+   "want": 0.027,
+   "shapes": [
+    "brick",
+    "spiral",
+    "scale",
+    "seed",
+    "floret"
+   ],
+   "size": 1,
+   "stops": [
+    "#3b93c6",
+    "#43a99a"
+   ]
+  },
+  {
+   "name": "Glass",
+   "from": 21,
+   "to": 34,
+   "want": 0.025,
+   "shapes": [
+    "glass",
+    "spiral",
+    "cairo",
+    "rhomb"
+   ],
+   "size": 1,
+   "stops": [
+    "#43a99a",
+    "#7db04f"
+   ]
+  },
+  {
+   "name": "Fewer dots",
+   "from": 24,
+   "to": 38,
+   "want": 0.024,
+   "shapes": [
+    "rose",
+    "glass",
+    "floret",
+    "brick",
+    "seed"
+   ],
+   "size": 1,
+   "stops": [
+    "#7db04f",
+    "#f3b32a"
+   ]
+  },
+  {
+   "name": "Long roads",
+   "from": 28,
+   "to": 46,
+   "want": 0.022,
+   "shapes": [
+    "scale",
+    "rhomb",
+    "glass",
+    "spiral",
+    "hat"
+   ],
+   "size": 2,
+   "stops": [
+    "#f3b32a",
+    "#e4472f"
+   ]
+  },
+  {
+   "name": "Hundreds of hues",
+   "from": 34,
+   "to": 54,
+   "want": 0.02,
+   "shapes": [
+    "floret",
+    "cairo",
+    "rose",
+    "brick",
+    "seed"
+   ],
+   "size": 2,
+   "stops": [
+    "#e4472f",
+    "#cf3a68"
+   ]
+  },
+  {
+   "name": "Almost bare",
+   "from": 40,
+   "to": 64,
+   "want": 0.018,
+   "shapes": [
+    "glass",
+    "spiral",
+    "scale",
+    "rhomb",
+    "cairo"
+   ],
+   "size": 2,
+   "stops": [
+    "#cf3a68",
+    "#7a3f9c"
+   ]
+  },
+  {
+   "name": "Fine shades",
+   "from": 46,
+   "to": 76,
+   "want": 0.016,
+   "shapes": [
+    "seed",
+    "floret",
+    "brick",
+    "glass",
+    "rhomb"
+   ],
+   "size": 2,
+   "stops": [
+    "#7a3f9c",
+    "#3338ad"
+   ]
+  }
+ ],
+ "twistOrder": [
+  "memory",
+  "single",
+  "mirror",
+  "lantern"
+ ],
+ "twists": {
+  "memory": {
+   "name": "Memory",
+   "tip": "A few colors here are out of place on purpose. Look closely, then put them back from memory."
+  },
+  "mirror": {
+   "name": "Mirror",
+   "tip": "The two halves match, so most colors appear twice."
+  },
+  "single": {
+   "name": "One pigment",
+   "tip": "One pigment all over, from pale to deep and from dull to vivid."
+  },
+  "lantern": {
+   "name": "Lantern",
+   "tip": "Your finger carries the light. Slide it around to see."
+  }
+ },
+ "opens": {
+  "shelf": 3,
+  "mix": 20,
+  "quick": 45,
+  "event": 75,
+  "main": 120,
+  "long": 180
+ },
+ "openText": {
+  "3": "Your shelf is open. The pigments you find are kept there.",
+  "20": "Mix is open. Make boards from your own pigments.",
+  "45": "Today is open, with a small new board every day.",
+  "75": "Events are open. There is a small one every weekend and a big one each season.",
+  "120": "The main daily board is open.",
+  "180": "The long daily board is open.",
+  "300": "Endless is open. There is always another board."
+ },
+ "oldOpens": {
+  "shelf": 3,
+  "mix": 12,
+  "quick": 25,
+  "event": 30,
+  "main": 40,
+  "long": 50
+ },
+ "tips": {
+  "1": "Two tiles are in the wrong place. Drag one onto the other so the colors change smoothly.",
+  "2": "Tiles with a dot are right and stay put. Sort the others.",
+  "3": "Stuck? Hold the peek button to see the finished board.",
+  "4": "As you drag, an outline shows which tile you will swap with.",
+  "5": "Find the tile closest to the dotted one, and work along from there.",
+  "6": "A lighter one. Every few levels there is a board to rest on.",
+  "16": "Now colors change across and down. Look at the neighbors on every side.",
+  "18": "Start beside a dotted tile, where there is most to compare.",
+  "31": "New shape, same idea: five-sided tiles.",
+  "34": "Place the odd ones out first. The close shades get easier once they are gone.",
+  "46": "From here a tile you place right is never locked, whatever the casual mode setting.",
+  "61": "A new shape: herringbone.",
+  "76": "A new shape: the hat.",
+  "91": "A new shape: rhombs.",
+  "106": "A new shape: scales.",
+  "121": "A new shape: rose.",
+  "136": "More tiles from here, but many are already right.",
+  "151": "A new shape: florets.",
+  "181": "A new shape: spiral.",
+  "211": "A new shape: glass.",
+  "226": "Fewer dots to lean on. Sort by area first, then fine-tune.",
+  "286": "The last chapter. Try another background if two shades look alike."
+ },
+ "reach": {
+  "quick": 1,
+  "main": 1.25,
+  "long": 1.6
+ },
+ "howto": [
+  [
+   "The goal",
+   "Drag the tiles until the colors blend smoothly from one side to the other. Some tiles are already in the right place. The rest are mixed up."
+  ],
+  [
+   "Moving tiles",
+   "Drag a tile onto another one to swap them. An outline shows which tile you will swap with. If you prefer, choose Tap in You, then tap one tile and another."
+  ],
+  [
+   "Dotted tiles",
+   "A tile with a dot is already right and never moves. Use the dotted tiles as your guide. Work out from them."
+  ],
+  [
+   "Moves, target and stars",
+   "The count shows your moves. The black number is the target. Finish within the target, without help, and you earn a star."
+  ],
+  [
+   "Undo, peek and place one",
+   "Undo takes back your last swap. Hold to peek shows the finished board while you hold it. On Memory boards, peeking counts as help. Place one puts a tile where it belongs, up to three times a board, and then the board earns no star."
+  ],
+  [
+   "Pigments",
+   "Some boards give you a pigment, a real historical color with its own story. Your Shelf keeps them. Pigments fill sets, and a finished set opens a new background."
+  ],
+  [
+   "Daily and weekend boards",
+   "Today opens after level 45 with a new board every day. Longer boards open later. Each weekend has three boards of its own."
+  ],
+  [
+   "Events",
+   "Events open after level 75 and stay for a short time. Their boards give pigments that come only from events."
+  ],
+  [
+   "Streak and awards",
+   "Finish a board each day to build your streak. It ends if a whole day passes with none. Awards on the Shelf track how far you have come."
+  ],
+  [
+   "Casual mode",
+   "On by default. A tile you place stays free, with no dot and no lock. Turn it off in You, and on early boards a correct tile gets a dot and locks."
+  ],
+  [
+   "Twists",
+   "Now and then a board plays differently. Memory: A few colors here are out of place on purpose. Look closely, then put them back from memory. Mirror: The two halves match, so most colors appear twice. One pigment: One pigment all over, from pale to deep and from dull to vivid. Lantern: Your finger carries the light. Slide it around to see."
+  ]
+ ],
+ "cards": {
+  "star": [
+   "Your first star",
+   "A star means you finished within the target number of moves, without help.",
+   "The target is the black number beside your moves. Stars add up to awards."
+  ],
+  "pigment": [
+   "A pigment for your shelf",
+   "You found a pigment. Pigments are real historical colors, each with a story.",
+   "They are kept on your Shelf. Pigments fill sets, and a finished set opens a new background."
+  ],
+  "daily": [
+   "Daily boards",
+   "A new board arrives every day, matched to your level.",
+   "Finish one each day to build your streak."
+  ],
+  "event": [
+   "Events",
+   "Events stay open for a short time. Their boards give pigments that come only from events.",
+   "Finish the boards before the event closes."
+  ],
+  "stuck": [
+   "Stuck?",
+   "Hold to peek shows the finished board while you hold it. Place one puts a tile where it belongs, but then the board earns no star.",
+   "Undo takes back your last swap."
+  ]
+ },
+ "achievements": [
+  [
+   "madder.first",
+   "First board",
+   "Finish a board.",
+   1,
+   "boards"
+  ],
+  [
+   "madder.boards100",
+   "A hundred boards",
+   "Finish 100 boards.",
+   100,
+   "boards"
+  ],
+  [
+   "madder.boards500",
+   "Five hundred boards",
+   "Finish 500 boards.",
+   500,
+   "boards"
+  ],
+  [
+   "madder.path15",
+   "First colors",
+   "Finish the first chapter of the path.",
+   15,
+   "path"
+  ],
+  [
+   "madder.path75",
+   "A quarter of the way",
+   "Finish 75 levels.",
+   75,
+   "path"
+  ],
+  [
+   "madder.path150",
+   "Halfway",
+   "Finish 150 levels.",
+   150,
+   "path"
+  ],
+  [
+   "madder.path300",
+   "The whole path",
+   "Finish all 300 levels.",
+   300,
+   "path"
+  ],
+  [
+   "madder.stars10",
+   "Ten stars",
+   "Earn 10 stars for finishing within the target.",
+   10,
+   "stars"
+  ],
+  [
+   "madder.stars50",
+   "Fifty stars",
+   "Earn 50 stars.",
+   50,
+   "stars"
+  ],
+  [
+   "madder.stars150",
+   "A hundred and fifty stars",
+   "Earn 150 stars.",
+   150,
+   "stars"
+  ],
+  [
+   "madder.pigments10",
+   "Ten pigments",
+   "Find 10 pigments.",
+   10,
+   "pigments"
+  ],
+  [
+   "madder.pigments25",
+   "Twenty-five pigments",
+   "Find 25 pigments.",
+   25,
+   "pigments"
+  ],
+  [
+   "madder.pigments46",
+   "Every pigment",
+   "Find all 46 pigments.",
+   46,
+   "pigments"
+  ],
+  [
+   "madder.set1",
+   "First set",
+   "Finish a pigment set.",
+   1,
+   "sets"
+  ],
+  [
+   "madder.sets9",
+   "Every set",
+   "Finish all 9 pigment sets.",
+   9,
+   "sets"
+  ],
+  [
+   "madder.weekend1",
+   "A weekend",
+   "Finish all three boards of a weekend.",
+   1,
+   "weekends"
+  ],
+  [
+   "madder.weekend6",
+   "Six weekends",
+   "Finish six weekends.",
+   6,
+   "weekends"
+  ],
+  [
+   "madder.streak3",
+   "Three days running",
+   "Finish a board three days in a row.",
+   3,
+   "streak"
+  ],
+  [
+   "madder.streak7",
+   "A week running",
+   "Finish a board seven days in a row.",
+   7,
+   "streak"
+  ],
+  [
+   "madder.streak30",
+   "A month running",
+   "Finish a board thirty days in a row.",
+   30,
+   "streak"
+  ],
+  [
+   "madder.endless25",
+   "Endless",
+   "Finish 25 endless boards.",
+   25,
+   "endless"
+  ]
+ ],
+ "sets": [
+  {
+   "name": "From the ground",
+   "text": "Earth, dug up and washed.",
+   "has": [
+    "Red ochre",
+    "Yellow ochre",
+    "Raw umber",
+    "Burnt sienna",
+    "Green earth",
+    "Venetian red"
+   ]
+  },
+  {
+   "name": "The dye pot",
+   "text": "Colors from roots, leaves, insects and sea snails.",
+   "has": [
+    "Rose madder",
+    "Carmine",
+    "Indigo",
+    "Tyrian purple"
+   ]
+  },
+  {
+   "name": "Ground stone",
+   "text": "Bright minerals, crushed to powder.",
+   "has": [
+    "Vermilion",
+    "Malachite",
+    "Azurite",
+    "Ultramarine"
+   ]
+  },
+  {
+   "name": "Handle with care",
+   "text": "Beautiful and poisonous.",
+   "has": [
+    "Red lead",
+    "Naples yellow",
+    "Scheele's green",
+    "Lead white"
+   ]
+  },
+  {
+   "name": "Cobalt",
+   "text": "One metal, very different colors.",
+   "has": [
+    "Smalt",
+    "Cobalt blue",
+    "Cobalt violet"
+   ]
+  },
+  {
+   "name": "Old workshops",
+   "text": "Made by hand, long before chemistry had a name.",
+   "has": [
+    "Verdigris",
+    "Maya blue",
+    "Han purple"
+   ]
+  },
+  {
+   "name": "From the lab",
+   "text": "Colors that chemists made, some of them by accident.",
+   "has": [
+    "Prussian blue",
+    "Viridian",
+    "Manganese violet",
+    "Quinacridone",
+    "YInMn blue",
+    "Cadmium red"
+   ]
+  },
+  {
+   "name": "The paint box",
+   "text": "Good company for any other color.",
+   "has": [
+    "Potter's pink",
+    "Lead-tin yellow",
+    "Gamboge",
+    "Chromium oxide"
+   ]
+  },
+  {
+   "name": "Four seasons",
+   "text": "All twelve pigments from the seasonal events.",
+   "has": [
+    "Sap green",
+    "Cobalt green",
+    "Aureolin",
+    "Cadmium yellow",
+    "Realgar",
+    "Cerulean",
+    "Raw sienna",
+    "Dragon's blood",
+    "Weld",
+    "Lamp black",
+    "Egyptian blue",
+    "Orpiment"
+   ]
+  }
+ ],
+ "bgs": [
+  {
+   "name": "Gray",
+   "color": "#c9c9c9",
+   "set": null,
+   "endless": null
+  },
+  {
+   "name": "Black",
+   "color": "#0d0d0d",
+   "set": null,
+   "endless": null
+  },
+  {
+   "name": "White",
+   "color": "#ffffff",
+   "set": null,
+   "endless": null
+  },
+  {
+   "name": "Clay",
+   "color": "#d6c6b4",
+   "set": 0,
+   "endless": null
+  },
+  {
+   "name": "Linen",
+   "color": "#e9e0cf",
+   "set": 1,
+   "endless": null
+  },
+  {
+   "name": "Slate",
+   "color": "#383f46",
+   "set": 2,
+   "endless": null
+  },
+  {
+   "name": "Bottle",
+   "color": "#17322b",
+   "set": 3,
+   "endless": null
+  },
+  {
+   "name": "Midnight",
+   "color": "#171f3b",
+   "set": 4,
+   "endless": null
+  },
+  {
+   "name": "Terracotta",
+   "color": "#4b2d26",
+   "set": 5,
+   "endless": null
+  },
+  {
+   "name": "Fog",
+   "color": "#b9c2c9",
+   "set": 6,
+   "endless": null
+  },
+  {
+   "name": "Parchment",
+   "color": "#efe7cd",
+   "set": 7,
+   "endless": null
+  },
+  {
+   "name": "Plum",
+   "color": "#2f1d36",
+   "set": 8,
+   "endless": null
+  },
+  {
+   "name": "Moss",
+   "color": "#2c3522",
+   "set": null,
+   "endless": 10
+  },
+  {
+   "name": "Mist",
+   "color": "#cfd8d2",
+   "set": null,
+   "endless": 25
+  },
+  {
+   "name": "Dusk",
+   "color": "#3b3350",
+   "set": null,
+   "endless": 50
+  },
+  {
+   "name": "Blush",
+   "color": "#e6d2ce",
+   "set": null,
+   "endless": 100
+  }
+ ],
+ "finishes": [
+  [
+   "Ripple",
+   0
+  ],
+  [
+   "Sweep",
+   1
+  ],
+  [
+   "Bloom",
+   3
+  ],
+  [
+   "Turn",
+   6
+  ]
+ ],
+ "jar": 6,
+ "locksUntil": 45,
+ "strips": [
+  "s5",
+  "s5",
+  "s6",
+  "s6",
+  "s6",
+  "s6",
+  "s7",
+  "s7",
+  "s7",
+  "s8",
+  "s7",
+  "s8",
+  "s8",
+  "s9",
+  "s9"
+ ],
+ "grids": [
+  "g33",
+  "g33",
+  "g43",
+  "g43",
+  "g43",
+  "g33",
+  "g43",
+  "g44",
+  "g44",
+  "g44",
+  "g43",
+  "g44",
+  "g54",
+  "g54",
+  "g54"
+ ],
+ "per": 15,
+ "tenFrom": 20814,
+ "same": 0.011,
+ "starters": [
+  "Rose madder",
+  "Gamboge",
+  "Ultramarine",
+  "Verdigris"
+ ]
+}
