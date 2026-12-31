@@ -10,7 +10,7 @@ Progress is stored on each device. Use You > Copy my code to move it.
 
 When you change any file, also change VERSION in `sw.js` so phones pick up the update.
 
-Font: Familjen Grotesk, under the license in `FONT-LICENSE.txt`.
+License: all rights reserved, see `LICENSE`. The font, Familjen Grotesk, is under the license in `FONT-LICENSE.txt`.
 
 ## What is here
 

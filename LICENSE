@@ -1,0 +1,32 @@
+Madder
+Copyright (c) 2026 The Madder project. All rights reserved.
+
+This license covers the Madder game: its code (the web game in this folder and
+the iPhone and iPad app in ios/), its levels, pigment texts, sounds and music
+(which the code makes itself), its screens, and its app icon and other art in
+design-assets/.
+
+You may play the game, and you may read this source code.
+
+Beyond that, nothing is granted. Without written permission from the owners you
+may not copy, change, publish, sell, or distribute the game or any part of it,
+or make anything based on it. Reading the code on a public site does not give
+anyone these rights.
+
+The game is provided as it is, with no warranty of any kind. To the fullest
+extent the law allows, the owners are not liable for any loss or damage that
+comes from using it.
+
+
+Third-party material
+--------------------
+
+Familjen Grotesk (the typeface used in the game; files font.woff2 and
+ios/App/Resources/*.ttf) is Copyright 2021 The Familjen Grotesk Project Authors
+and is licensed under the SIL Open Font License, Version 1.1. It is not covered
+by the license above. Its own license is in FONT-LICENSE.txt and
+ios/App/Resources/FONT-LICENSE.txt, and must stay with any copy of the font.
+
+Madder includes no other third-party code. The tools used only for development
+and testing (Playwright, numpy, scipy, shapely, python-sat, XcodeGen and the
+Swift toolchain) are not part of the game and are not shipped with it.
