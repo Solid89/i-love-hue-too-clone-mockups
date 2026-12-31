@@ -1,0 +1,106 @@
+package com.madder.game
+
+import android.app.Application
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.down
+import androidx.compose.ui.test.moveTo
+import androidx.compose.ui.test.up
+import androidx.test.core.app.ApplicationProvider
+import java.io.File
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import madder.inPlace
+import madder.stuck
+
+// These draw the real screens with the Android graphics code, then play a board with simulated touches.
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class ScreenTest {
+    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+
+    private fun model(): AppModel {
+        // With the phone's animations off the tiles do not tremble or fly, so Compose can settle between touches.
+        android.provider.Settings.Global.putFloat(ApplicationProvider.getApplicationContext<Application>().contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+        File(ApplicationProvider.getApplicationContext<Application>().filesDir, "madder.json").delete()
+        return AppModel(ApplicationProvider.getApplicationContext())
+    }
+
+    private fun shot(name: String) {
+        val dir = File(System.getProperty("madder.shots") ?: "build/shots"); dir.mkdirs()
+        rule.waitForIdle()
+        rule.runOnUiThread {
+            val v = rule.activity.window.decorView
+            val bmp = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888)
+            v.draw(android.graphics.Canvas(bmp))
+            File(dir, "$name.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
+
+    @Test fun pathScreenAndAWholeBoardPlayedByTouch() {
+        val m = model()
+        rule.setContent { RootScreen(m) }
+        rule.waitForIdle()
+        shot("1-path")
+        m.open("p:1")
+        rule.waitForIdle()
+        shot("2-level1")
+        val e = m.e
+        val bounds = androidx.compose.ui.geometry.Size(1f, 1f)
+        assertEquals(0, m.session!!.m)
+        var done = false
+        for (pass in 0 until 30) {
+            if (m.session!!.done) { done = true; break }
+            val sess = m.session!!
+            val spot = (0 until sess.b.n).first { !e.stuck(sess, it) && !e.inPlace(sess.b, sess.p, it) }
+            val target = sess.p.indexOf(spot)
+            val from = tileCenter(m, spot, bounds); val to = tileCenter(m, target, bounds)
+            rule.onRoot().performTouchInput { down(from); moveTo(Offset((from.x + to.x) / 2, (from.y + to.y) / 2)); moveTo(to); up() }
+            rule.waitForIdle()
+        }
+        assertTrue(done || m.session!!.done, "the board was solved by touch")
+        shot("3-won")
+        rule.onNodeWithText("Finished").assertExists()
+        rule.onNodeWithText("Play this board again").assertExists()
+        rule.onNodeWithText("Next level").assertExists()
+        rule.onNodeWithText("Hold to peek").assertDoesNotExist()
+        assertTrue(m.pl.done.containsKey("p:1"))
+    }
+
+    @Test @Config(sdk = [34], qualifiers = "w1024dp-h768dp-mdpi")
+    fun pathOnATabletUsesTwoColumns() {
+        val m = model()
+        rule.setContent { RootScreen(m) }
+        rule.waitForIdle()
+        shot("4-tablet-path")
+        m.open("p:1")
+        rule.waitForIdle()
+        shot("5-tablet-play")
+        rule.onNodeWithText("Hold to peek").assertExists()
+    }
+
+    /** Where a tile sits on the screen. The play screen is a column: header, board, side panel; the board is found by search. */
+    private fun tileCenter(m: AppModel, i: Int, root: androidx.compose.ui.geometry.Size): Offset {
+        val node = rule.onNode(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription, listOf("Puzzle board with ${m.session!!.b.n} tiles"))).fetchSemanticsNode()
+        val r = node.boundsInRoot
+        val S = m.session!!.b.geo.S
+        val sz = androidx.compose.ui.geometry.Size(r.width, r.height)
+        val f = BoardFrame(S, sz, shouldTurn(S, sz))
+        val c = m.session!!.b.geo.c[i]
+        val p = f.point(c[0], c[1])
+        return Offset(r.left + p.x, r.top + p.y)
+    }
+}

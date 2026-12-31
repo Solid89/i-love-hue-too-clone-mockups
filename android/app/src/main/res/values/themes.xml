@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.Madder" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/launch</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <color name="launch">#c9c9c9</color>
+</resources>

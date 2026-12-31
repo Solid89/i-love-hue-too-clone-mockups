@@ -1,0 +1,76 @@
+package com.madder.game
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import madder.BGS
+
+@Composable
+fun RootScreen(m: AppModel) {
+    val pl = m.pl
+    val theme = MadTheme.from(BGS.getOrNull(pl.bg)?.color ?: "#c9c9c9")
+    CompositionLocalProvider(LocalMad provides theme) {
+        Box(Modifier.fillMaxSize().background(theme.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
+            if (m.session != null) PlayScreen(m)
+            else Column(Modifier.fillMaxSize()) {
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    val wide = maxWidth >= 600.dp
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                        if (m.tab == Tab.Path) PathScreen(m, wide)
+                        else ComingSoon(m.tab)
+                    }
+                }
+                TabBar(m)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ComingSoon(tab: Tab) {
+    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Title(tab.title)
+        Body("This screen is not built in the Android app yet. The Path is the first one to play.")
+    }
+}
+
+@Composable
+private fun TabBar(m: AppModel) {
+    val t = LocalMad.current
+    Column(Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 1.dp).background(t.line))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            for (tab in Tab.entries) if (m.tabOpen(tab)) {
+                val on = m.tab == tab
+                Box(
+                    Modifier.heightIn(min = 52.dp).padding(horizontal = 6.dp).clickable(role = Role.Tab) { m.tab = tab },
+                    contentAlignment = Alignment.Center,
+                ) { BasicText(tab.title, style = mad(16f, if (on) FontWeight.Bold else FontWeight.Medium, if (on) t.ink else t.sub)) }
+            }
+        }
+    }
+}

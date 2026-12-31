@@ -1,0 +1,152 @@
+package com.madder.game
+
+import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import java.io.File
+import java.time.LocalDate
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import madder.*
+
+enum class Tab(val title: String) { Path("Path"), Today("Today"), Event("Event"), Shelf("Shelf"), Mix("Mix"), You("You") }
+
+/** The game's state. The rules live in the shared engine; this holds the player's file and the board being played. */
+class AppModel(app: Application) : AndroidViewModel(app) {
+    val e = Engine()
+    /** Bumps whenever the player or the session changes, so screens that read it redraw. */
+    private var version by mutableIntStateOf(0)
+    private fun bump() { version++ }
+
+    var today = dayKey(); private set
+    var store: Store; private set
+    var tab by mutableStateOf(Tab.Path)
+    var peek by mutableStateOf(false); private set
+    var openCount by mutableIntStateOf(0); private set
+    /** A swap the board should animate, caused by Undo or Place one. */
+    class Flight(val n: Int, val a: Int, val b: Int)
+    var flight by mutableStateOf<Flight?>(null); private set
+    private var flightCount = 0
+    val sound = SoundPlayer()
+    private val previews = HashMap<String, List<Int>>()
+    private val file = File(app.filesDir, "madder.json")
+    private var lookJob: Job? = null
+
+    init {
+        val text = try { if (file.exists()) file.readText() else null } catch (_: Exception) { null }
+        store = e.decodeStore(text, today)
+        e.tidy(pl, today)
+        save()
+        applyAudio()
+    }
+
+    private var sessionRef: PlaySession? = null
+    val session: PlaySession? get() { version; return sessionRef }
+
+    val pl: Player get() { version; return store.players[store.cur] ?: e.newPlayer("Me", today) }
+
+    fun save() {
+        try {
+            val tmp = File(file.parentFile, "madder.json.tmp")
+            tmp.writeText(e.encodeStore(store))
+            if (!tmp.renameTo(file)) { file.writeText(tmp.readText()); tmp.delete() }
+        } catch (_: Exception) { /* the next change tries again */ }
+    }
+
+    fun update(change: (Player) -> Unit) {
+        val p = pl
+        val before = p.settingsSignature
+        change(p)
+        if (p.settingsSignature != before) p.mod = System.currentTimeMillis() / 1000.0
+        sessionRef?.lockOn = p.lock == true
+        save(); bump()
+        applyAudio()
+    }
+
+    fun applyAudio() { sound.muted = pl.mute == true }
+
+    val streak: Int get() = e.streak(pl, today)
+
+    /** Called when the app comes back to the front: a new day tidies old boards away. */
+    fun refreshDay() {
+        val k = dayKey()
+        if (k != today) { today = k; e.tidy(pl, today); save(); bump() }
+    }
+
+    // ---- boards
+
+    /** The picture a board shows before it is opened. */
+    fun look(id: String): List<Int>? { version; return e.lookOf(pl, id, previews) }
+
+    fun open(id: String, again: Boolean = false) {
+        lookJob?.cancel()
+        val s = e.openBoard(pl, id, again, previews[id])
+        previews.remove(id)
+        peek = false
+        openCount++
+        sessionRef = s
+        save(); bump()
+        if (s.showing) {
+            val secs = e.lookSeconds(s)
+            lookJob = viewModelScope.launch { delay((secs * 1000).toLong()); endLook() }
+        }
+    }
+
+    fun again() { sessionRef?.let { open(it.b.id, again = true) } }
+
+    fun close() { lookJob?.cancel(); sessionRef = null; peek = false; bump() }
+
+    fun endLook() { val s = sessionRef ?: return; if (!s.showing) return; lookJob?.cancel(); e.endLook(s); bump() }
+
+    fun holdPeek(on: Boolean) {
+        val s = sessionRef ?: return
+        if (s.done || s.showing || peek == on) return
+        peek = on
+        if (on) { e.peeked(s); markStuckSeen() }
+        bump()
+    }
+
+    private fun markStuckSeen() { if (pl.seen?.get("stuck") != true) update { val m = it.seen ?: mutableMapOf(); m["stuck"] = true; it.seen = m } }
+
+    private fun fly(q: Move) { flightCount++; flight = Flight(flightCount, q.from, q.to) }
+
+    /** Swaps two spots. The sound is part of it; the picture is the board view's job. */
+    fun swap(a: Int, b: Int): SwapResult {
+        val s = sessionRef ?: return SwapResult.Ignored
+        val r = e.swap(s, pl, a, b, today)
+        if (r == SwapResult.Ignored) return r
+        val l = s.b.labs[s.p[b]][0]
+        save(); bump()
+        if (r == SwapResult.Solved) {
+            sound.note(l, 0.026, false, 0.16)
+            val star = s.star; val board = s.b
+            viewModelScope.launch { delay(800); sound.fanfare(board, star) }
+        } else sound.note(l, 0.026, e.stuck(s, b), 0.16)
+        return r
+    }
+
+    fun undo() {
+        val s = sessionRef ?: return
+        val q = e.undo(s, pl, today) ?: return
+        sound.note(s.b.labs[s.p[q.from]][0], 0.02, false, 0.16)
+        save(); bump(); fly(q)
+    }
+
+    fun place() {
+        val s = sessionRef ?: return
+        val q = e.place(s, pl, today) ?: return
+        markStuckSeen()
+        if (s.done) { val star = s.star; val board = s.b; viewModelScope.launch { delay(800); sound.fanfare(board, star) } }
+        else sound.note(s.b.labs[s.p[q.to]][0], 0.026, false, 0.16)
+        save(); bump(); fly(q)
+    }
+
+    fun tabOpen(t: Tab): Boolean = e.tabOpen(pl, t.name.lowercase())
+}
+
+fun dayKey(): String = LocalDate.now().toString()
