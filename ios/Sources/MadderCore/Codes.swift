@@ -107,6 +107,7 @@ extension Engine {
         if o.open == true { pl.open = true }
         if let h = o.had { var m = pl.had ?? [:]; for (k, v) in h { m[k] = v }; pl.had = m }
         pl.endless = max(pl.endless, o.endless)
+        if let s = o.seen { var u = pl.seen ?? [:]; for (k, v) in s where v { u[k] = true }; pl.seen = u }
         if let r = o.run {
             if let l = pl.run {
                 let newer = r.last > l.last || (r.last == l.last && r.n > l.n) ? r : l

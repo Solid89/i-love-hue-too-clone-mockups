@@ -53,11 +53,14 @@ struct RootView: View {
                 if showCasual { CasualCard() }
             }
         }
+        .overlay { if let id = m.card, !showTitle { TutorialCard(id: id).transition(.opacity) } }
         .overlay { if showTitle { TitleView { showTitle = false }.transition(.opacity) } }
         .environment(\.theme, t)
         .preferredColorScheme(t.dark ? .dark : .light)
         .animation(.easeInOut(duration: 0.35), value: t.bgHex)
         .font(.mad(17))
+        .onChange(of: current) { m.coachTab($0) }
+        .onChange(of: m.session == nil) { if $0 { m.coachTab(current) } }
     }
 
     /// Once, after level 5, on the path.
@@ -109,6 +112,30 @@ struct CasualCard: View {
                 Chips(items: ["Off", "On"], selected: locking ? 0 : 1) { i in m.update { $0.lock = i == 0 } }
                 PillButton(title: "Done", filled: true) { m.update { $0.cas = true } }
                 Body(text: "You can change this any time in You, under Casual mode.", size: 14)
+            }
+            .padding(24)
+            .frame(maxWidth: 420)
+            .background(RoundedRectangle(cornerRadius: 24).fill(theme.bg))
+            .overlay(RoundedRectangle(cornerRadius: 24).stroke(theme.ink, lineWidth: 2))
+            .padding(20)
+        }
+        .accessibilityAddTraits(.isModal)
+    }
+}
+
+/// A one-time tutorial card. It comes back for nobody who has tapped Got it.
+struct TutorialCard: View {
+    @EnvironmentObject var m: AppModel
+    @Environment(\.theme) var theme
+    let id: String
+    var body: some View {
+        let t = CARD_TEXT[id] ?? ["", ""]
+        ZStack {
+            Color.black.opacity(0.5).ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 12) {
+                Text(t[0]).font(.mad(30, .bold)).foregroundColor(theme.ink).accessibilityAddTraits(.isHeader)
+                ForEach(Array(t.dropFirst().enumerated()), id: \.offset) { _, p in Body(text: p) }
+                PillButton(title: "Got it", filled: true) { m.dismissCard() }
             }
             .padding(24)
             .frame(maxWidth: 420)

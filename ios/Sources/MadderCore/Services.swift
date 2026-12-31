@@ -174,3 +174,30 @@ extension Engine {
     /// True when the player has finished a board today, so today's run is safe.
     public func playedOn(_ pl: Player, today: String) -> Bool { pl.run?.last == dayNum(today) }
 }
+
+// ---- tutorial cards: only for a genuinely new first
+extension Engine {
+    private func seenCard(_ pl: Player, _ id: String) -> Bool { pl.seen?[id] == true }
+    private func firstOf(_ pl: Player, _ prefix: String) -> Bool { !pl.done.keys.contains { $0.hasPrefix(prefix) } }
+
+    /// A card for a tab the player has just opened, or nil.
+    public func cardForTab(_ pl: Player, tab: String) -> String? {
+        if tab == "today", !seenCard(pl, "daily"), firstOf(pl, "d:") { return "daily" }
+        if tab == "event", !seenCard(pl, "event"), firstOf(pl, "e:"), firstOf(pl, "w:") { return "event" }
+        return nil
+    }
+
+    /// A card for the moment a board is first finished: the first star, or the first pigment a board gave.
+    public func cardForWin(_ pl: Player, _ s: PlaySession) -> String? {
+        guard s.done, s.fresh else { return nil }
+        if !seenCard(pl, "star"), s.star, pl.star.count == 1 { return "star" }
+        if !seenCard(pl, "pigment"), !s.got.isEmpty, pl.found.values.filter({ !$0.isEmpty }).count == s.got.count { return "pigment" }
+        return nil
+    }
+
+    /// A card when someone has taken twice the target in moves and never asked for help.
+    public func cardForStuck(_ pl: Player, _ s: PlaySession) -> String? {
+        guard !seenCard(pl, "stuck"), !s.done, s.u == 0, s.k == 0, s.m >= 2 * target(s.b) else { return nil }
+        return "stuck"
+    }
+}

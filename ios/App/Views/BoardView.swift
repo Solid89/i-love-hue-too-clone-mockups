@@ -23,6 +23,8 @@ struct BoardView: View {
     @State private var lamp: CGPoint? = nil
     @State private var pops: [Int: CGFloat] = [:]
     @State private var arrived = false
+    /// Level 1: one tile trembles until the player first grabs a tile.
+    @State private var grabbed = false
 
     var body: some View {
         GeometryReader { g in
@@ -89,14 +91,39 @@ struct BoardView: View {
         let showSolved = m.peek || s.showing
         let gone = (cur?.moved == true && cur?.i == i)
         let col = Color(hex: gone ? "#bdbdbd" : s.b.cols[showSolved ? i : s.p[i]])
-        PolyShape(pts: pts)
+        let shape = PolyShape(pts: pts)
             .fill(col)
             .overlay(PolyShape(pts: pts).stroke(col, style: StrokeStyle(lineWidth: 1.5 * f.scale, lineJoin: .round)))
+            .overlay {
+                // With reduced motion the tile that needs moving is outlined instead of trembling.
+                if jiggleTile == i && calm { PolyShape(pts: pts).stroke(theme.ink, style: StrokeStyle(lineWidth: 6 * f.scale, lineJoin: .round)) }
+            }
             .opacity(lantern(i))
             .scaleEffect(pops[i] ?? 1, anchor: anchor(c, size))
             .offset(off[i] ?? .zero)
-            .zIndex(lifted.contains(i) ? 1 : 0)
-            .allowsHitTesting(false)
+        Group {
+            if jiggleTile == i && !calm {
+                TimelineView(.animation) { ctx in
+                    shape.rotationEffect(.degrees(tremble(ctx.date)), anchor: anchor(c, size))
+                }
+            } else {
+                shape
+            }
+        }
+        .zIndex(lifted.contains(i) ? 1 : 0)
+        .allowsHitTesting(false)
+    }
+
+    /// Level 1 only: the first tile that is in the wrong place, until the player grabs a tile or makes a move.
+    private var jiggleTile: Int? {
+        guard s.b.level == 1, !grabbed, s.m == 0, !s.done, !s.showing else { return nil }
+        return (0..<s.b.n).first { !m.e.stuck(s, $0) && !m.e.inPlace(s.b, s.p, $0) }
+    }
+
+    /// A short tremble, then a rest, again and again.
+    private func tremble(_ date: Date) -> Double {
+        let t = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.6) / 2.6
+        return t < 0.38 ? 2.4 * (1 - t / 0.38) * sin(t * 80) : 0
     }
 
     private var cur: Held? { held ?? back }
@@ -139,6 +166,7 @@ struct BoardView: View {
             if s.done || s.showing || back != nil { return }
             guard let i = spotAt(v.startLocation, polys), !m.e.stuck(s, i) else { return }
             held = Held(i: i)
+            grabbed = true
             m.sound.note(lightness: s.b.labs[s.p[i]][0], volume: 0.014)
             Haptics.pick()
         }

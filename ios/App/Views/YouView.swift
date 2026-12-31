@@ -8,6 +8,7 @@ struct YouView: View {
     @State private var name = ""
     @State private var code = ""
     @State private var note = ""
+    @State private var showHow = false
 
     var body: some View {
         let e = m.e
@@ -22,6 +23,11 @@ struct YouView: View {
             if !note.isEmpty { Body(text: note, bold: true) }
             if !m.canSave { Body(text: "This device would not let the game save. Your progress may be lost when you close it.", bold: true) }
 
+            NoteCard {
+                Heading(text: "How to play")
+                Body(text: "The goal, the controls, stars, pigments and everything else, in short.", size: 15)
+                PillButton(title: "How to play", filled: true) { showHow = true }
+            }
             NoteCard {
                 Heading(text: "Moving tiles")
                 Chips(items: ["Drag", "Tap"], selected: pl.tap == true ? 1 : 0) { i in m.update { $0.tap = i == 1 } }
@@ -150,6 +156,7 @@ struct YouView: View {
             }
             Body(text: "Madder keeps your progress on your devices. It is not sent anywhere except your own iCloud and Game Center, if you use them.", size: 14)
         })
+        .sheet(isPresented: $showHow) { HowToView().environment(\.theme, theme) }
     }
 
     private var trimmed: String { String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(24)) }

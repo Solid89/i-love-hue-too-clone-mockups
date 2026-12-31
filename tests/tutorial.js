@@ -5,6 +5,19 @@ const m={exports:{}};new Function('module',fs.readFileSync(R+'/data.js','utf8')+
 ok('level 46 tip no longer promises a dot',!/dot/.test(M.TIPS[46])&&/never locked/.test(M.TIPS[46]));
 ok('How to play has the sections we promised',['The goal','Moving tiles','Dotted tiles','Moves, target and stars','Undo, peek and place one','Pigments','Daily and weekend boards','Events','Streak and awards','Casual mode','Twists'].every((t,i)=>M.HOWTO[i]&&M.HOWTO[i][0]===t));
 ok('twists section names all four twists',['Memory','Mirror','One pigment','Lantern'].every(t=>M.HOWTO[10][1].includes(t)));
+// ---- the Swift app says the same words
+const swift=fs.readFileSync(R+'/ios/Sources/MadderCore/Constants.swift','utf8');
+const strs=(l)=>[...l.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(x=>x[1]);
+const sw={};for(const l of swift.split('\n')){const w=l.match(/^\s*"(memory|mirror|single|lantern)": Twist\(name: "([^"]*)", tip: "([^"]*)"\)/);if(w)sw[w[1]]=[w[2],w[3]];}
+const howIdx=swift.indexOf('public let HOWTO'),cardIdx=swift.indexOf('public let CARD_TEXT');
+const howLines=swift.slice(howIdx,cardIdx).split('\n').filter(l=>/^\s*\("/.test(l));
+const swiftHow=howLines.map(l=>strs(l));
+swiftHow[10]=[swiftHow[10][0],'Now and then a board plays differently. '+['memory','mirror','single','lantern'].map(k=>sw[k][0]+': '+sw[k][1]).join(' ')];
+ok('Swift How to play says the same as the web, section by section',JSON.stringify(swiftHow)===JSON.stringify(M.HOWTO));
+const cards={};for(const l of swift.slice(cardIdx).split('\n')){const c=l.match(/^\s*"(\w+)": \[/);if(c)cards[c[1]]=strs(l.slice(l.indexOf('[')));}
+ok('Swift one-time cards say the same as the web',JSON.stringify(cards)===JSON.stringify(M.CARDS));
+const tipLines=swift.slice(swift.indexOf('public let TIP_TEXT'),swift.indexOf('public let OLD_OPENS')).split('\n').map(l=>l.match(/^\s*(\d+): "(.*)"[,\]]*\s*$/)).filter(Boolean);
+ok('Swift level tips match the web tips',tipLines.length>=14&&tipLines.every(([,n,x])=>M.TIPS[+n]===x.replace(/\\"/g,'"')));
 (async()=>{const srv=http.createServer((q,r)=>{const f=q.url==='/'?'/index.html':q.url.split('?')[0];fs.readFile(path.join(R,f),(e,d)=>{r.writeHead(e?404:200,{'content-type':T[f.split('.').pop()]||'text/plain'});r.end(d)})}).listen(0);const u='http://localhost:'+srv.address().port+'/';
 const b=await chromium.launch();const {defaultBrowserType,...d}=devices['iPhone 13'];
 const fresh=async(opt={})=>{const c=await b.newContext({...d,...opt});const p=await c.newPage();p.on('pageerror',e=>ok('page error '+e.message,false));await p.goto(u);await p.evaluate(()=>document.getElementById('splash')&&document.getElementById('splash').remove());return p};

@@ -35,6 +35,8 @@ For these to work in Xcode: select the **Madder** target, **Signing & Capabiliti
 
 The rules library is tested. The screens were written on a Linux machine with no Xcode, so **the app has never been compiled or run**. Expect a few compile errors on the first build. Typical ones are a misspelled name or a type Swift cannot work out. They are small, and each one names its file and line. If you hit one, send the error text back and it can be fixed.
 
+New with the tutorial (all untested on a device): the tile that trembles on level 1 (an outline instead with Reduce Motion), the **How to play** sheet in You, and the one-time **Got it** cards (first star, first pigment, first daily board, first event, stuck). The words for these come from `Constants.swift` and match the web game. The web test `tests/tutorial.js` checks that.
+
 Not yet heard or felt by anyone: the sound (made from numbers, checked for clicks and loudness, not by ear), the vibration on landing, and the spring motion of tiles.
 
 ## Where things are

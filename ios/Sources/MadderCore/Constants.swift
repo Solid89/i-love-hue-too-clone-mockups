@@ -78,7 +78,7 @@ public let TIP_TEXT: [Int: String] = [
     18: "Start beside a dotted tile, where there is most to compare.",
     31: "New shape, same idea: five-sided tiles.",
     34: "Place the odd ones out first. The close shades get easier once they are gone.",
-    46: "From here a tile no longer gets a dot when you place it right.",
+    46: "From here a tile you place right is never locked, whatever the casual mode setting.",
     136: "More tiles from here, but many are already right.",
     226: "Fewer dots to lean on. Sort by area first, then fine-tune.",
     286: "The last chapter. Try another background if two shades look alike."]
@@ -115,3 +115,28 @@ public let BGS: [Background] = [
 ]
 /// Name and weekends needed.
 public let FINISHES: [(name: String, weekends: Int)] = [("Ripple", 0), ("Sweep", 1), ("Bloom", 3), ("Turn", 6)]
+
+// ---- the tutorial: the words are the same as the web game's (a test compares them)
+public let TWISTS_LISTED = ["memory", "mirror", "single", "lantern"]
+public let HOWTO: [(title: String, text: String)] = [
+    ("The goal", "Drag the tiles until the colors blend smoothly from one side to the other. Some tiles are already in the right place. The rest are mixed up."),
+    ("Moving tiles", "Drag a tile onto another one to swap them. An outline shows which tile you will swap with. If you prefer, choose Tap in You, then tap one tile and another."),
+    ("Dotted tiles", "A tile with a dot is already right and never moves. Use the dotted tiles as your guide. Work out from them."),
+    ("Moves, target and stars", "The count shows your moves. The black number is the target. Finish within the target, without help, and you earn a star."),
+    ("Undo, peek and place one", "Undo takes back your last swap. Hold to peek shows the finished board while you hold it. On Memory boards, peeking counts as help. Place one puts a tile where it belongs, up to three times a board, and then the board earns no star."),
+    ("Pigments", "Some boards give you a pigment, a real historical color with its own story. Your Shelf keeps them. Pigments fill sets, and a finished set opens a new background."),
+    ("Daily and weekend boards", "Today opens after level 45 with a new board every day. Longer boards open later. Each weekend has three boards of its own."),
+    ("Events", "Events open after level 75 and stay for a short time. Their boards give pigments that come only from events."),
+    ("Streak and awards", "Finish a board each day to build your streak. It ends if a whole day passes with none. Awards on the Shelf track how far you have come."),
+    ("Casual mode", "On by default. A tile you place stays free, with no dot and no lock. Turn it off in You, and on early boards a correct tile gets a dot and locks."),
+    ("Twists", "Now and then a board plays differently. " + TWISTS_LISTED.map { "\(TWISTS[$0]!.name): \(TWISTS[$0]!.tip)" }.joined(separator: " ")),
+]
+
+/// One-time cards: a title, then paragraphs. Each shows once, and only for a first the player has not had yet.
+public let CARD_TEXT: [String: [String]] = [
+    "star": ["Your first star", "A star means you finished within the target number of moves, without help.", "The target is the black number beside your moves. Stars add up to awards."],
+    "pigment": ["A pigment for your shelf", "You found a pigment. Pigments are real historical colors, each with a story.", "They are kept on your Shelf. Pigments fill sets, and a finished set opens a new background."],
+    "daily": ["Daily boards", "A new board arrives every day, matched to your level.", "Finish one each day to build your streak."],
+    "event": ["Events", "Events stay open for a short time. Their boards give pigments that come only from events.", "Finish the boards before the event closes."],
+    "stuck": ["Stuck?", "Hold to peek shows the finished board while you hold it. Place one puts a tile where it belongs, but then the board earns no star.", "Undo takes back your last swap."],
+]

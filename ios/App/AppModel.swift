@@ -29,6 +29,8 @@ final class AppModel: ObservableObject {
     /// Which corner of the mixer the next pigment goes to.
     @Published var corner = 0
     @Published var peek = false
+    /// A tutorial card waiting for the player to tap Got it.
+    @Published var card: String?
     /// Bumps each time a board opens, so the board view starts fresh.
     @Published var openCount = 0
     var previews: [String: [Int]] = [:]
@@ -196,7 +198,34 @@ final class AppModel: ObservableObject {
     func setPeek(_ on: Bool) {
         guard var s = session, !s.done, !s.showing, peek != on else { return }
         peek = on
-        if on { e.peeked(&s); session = s }
+        if on { e.peeked(&s); session = s; markStuckSeen() }
+    }
+
+    // ---- tutorial cards. Each shows once, and only for a first the player has not had yet.
+
+    func showCard(_ id: String) { if card == nil { card = id } }
+    func dismissCard() {
+        guard let id = card else { return }
+        card = nil
+        update { var s = $0.seen ?? [:]; s[id] = true; $0.seen = s }
+    }
+    func coachTab(_ t: Tab) { if let id = e.cardForTab(pl, tab: t.rawValue) { showCard(id) } }
+    private func coachWin() {
+        after(1.6) { [weak self] in
+            guard let self = self, let s = self.session, let id = self.e.cardForWin(self.pl, s) else { return }
+            self.showCard(id)
+        }
+    }
+    private func coachStuck() {
+        after(0.7) { [weak self] in
+            guard let self = self, let s = self.session, let id = self.e.cardForStuck(self.pl, s) else { return }
+            self.showCard(id)
+        }
+    }
+    /// Someone who has used Peek or Place one already knows about them.
+    private func markStuckSeen() {
+        if pl.seen?["stuck"] == true { return }
+        update { var s = $0.seen ?? [:]; s["stuck"] = true; $0.seen = s }
     }
 
     /// Swaps two spots. The sounds and the buzz are part of it; the picture is the board view's job.
@@ -221,9 +250,11 @@ final class AppModel: ObservableObject {
                 self?.sound.fanfare(board: board, star: star)
                 Haptics.win()
             }
+            coachWin()
         } else {
             sound.note(lightness: l, volume: 0.026, right: e.stuck(s, b), after: 0.16)
             Haptics.land()
+            coachStuck()
         }
         return r
     }
@@ -246,6 +277,7 @@ final class AppModel: ObservableObject {
         var p = pl
         let had = awardIDs(p)
         guard let q = e.place(&s, &p, today: today) else { return nil }
+        markStuckSeen()
         if s.done { addAwardNews(&s, p, had) }
         // place() already moved the tiles; the session it changed is the one we keep
         session = s

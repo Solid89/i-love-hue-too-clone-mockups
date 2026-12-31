@@ -104,12 +104,14 @@ public struct Player: Codable, Equatable {
     /// When settings last changed (seconds since 1970), so the newest settings win across devices.
     public var mod: Double?
     public var run: Streak?
+    /// Tutorial cards this player has already seen.
+    public var seen: [String: Bool]?
 
     public init(name: String, since: String, found: [String: String], mix: MixSetup) {
         self.name = name; self.since = since; self.found = found; self.mix = mix
     }
 
-    enum CodingKeys: String, CodingKey { case name, pv, endless, jar, star, since, found, done, prog, mix, bg, had, open, full, tap, mute, music, fin, lock, cas, notify, mod, run }
+    enum CodingKeys: String, CodingKey { case name, pv, endless, jar, star, since, found, done, prog, mix, bg, had, open, full, tap, mute, music, fin, lock, cas, notify, mod, run, seen }
 
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -136,6 +138,7 @@ public struct Player: Codable, Equatable {
         notify = try c.decodeIfPresent(Bool.self, forKey: .notify)
         mod = try c.decodeIfPresent(Double.self, forKey: .mod)
         run = try c.decodeIfPresent(Streak.self, forKey: .run)
+        seen = try c.decodeIfPresent([String: Bool].self, forKey: .seen)
     }
 }
 
