@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -45,6 +46,9 @@ class ScreenTest {
         File(ApplicationProvider.getApplicationContext<Application>().filesDir, "madder.json").delete()
         return AppModel(ApplicationProvider.getApplicationContext())
     }
+
+    /** A returning player has already tapped Got it on the first-visit cards. */
+    private fun seenCards(m: AppModel) { m.update { it.seen = mutableMapOf("daily" to true, "event" to true, "star" to true, "pigment" to true) } }
 
     private fun shot(name: String) {
         val dir = File(System.getProperty("madder.shots") ?: "build/shots"); dir.mkdirs()
@@ -102,6 +106,7 @@ class ScreenTest {
     @Test fun todayAndYouScreensWork() {
         val m = model()
         m.update { it.open = true }   // opens every tab, as the "Open everything" button does
+        seenCards(m)
         rule.setContent { RootScreen(m) }
         rule.waitForIdle()
         m.tab = Tab.Today; rule.waitForIdle(); shot("6-today")
@@ -154,6 +159,7 @@ class ScreenTest {
     @Test fun eventScreenDrawsTheRoseAndOpensAPetalByTouch() {
         val m = model()
         m.update { it.open = true }
+        seenCards(m)
         // the second day of the first seasonal event, so a petal is open whatever today's date really is
         m.today = "2027-%02d-%02d".format(EVENTS[0].m, EVENTS[0].d + 1)
         rule.setContent { RootScreen(m) }
@@ -198,6 +204,52 @@ class ScreenTest {
         assertTrue(mixId(m.pl.mix).endsWith(":2"))
         rule.onNodeWithText("Shuffle and play").performScrollTo().performClick(); rule.waitForIdle()
         assertEquals(mixId(m.pl.mix), m.session?.b?.id)
+    }
+
+    @Test fun howToPlayCardsCasualAndTitle() {
+        // the title page shows, then gives way to the game
+        var m = model()
+        rule.setContent { RootScreen(m, withTitle = true) }
+        rule.waitForIdle(); shot("13-title")
+        rule.onNodeWithText("Collect the colors of history").assertExists()
+        rule.mainClock.advanceTimeBy(2500); rule.waitForIdle()
+        rule.onNodeWithText("Collect the colors of history").assertDoesNotExist()
+        rule.onNodeWithText("Start").assertExists()
+    }
+
+    @Test fun howToPlayAndOneTimeCards() {
+        val m = model()
+        m.update { it.open = true }
+        rule.setContent { RootScreen(m) }
+        // How to play opens from You and closes again
+        m.tab = Tab.You; rule.waitForIdle()
+        rule.onAllNodesWithText("How to play")[1].performScrollTo().performClick(); rule.waitForIdle(); shot("14-howto")
+        rule.onNodeWithText("Short answers. Nothing here is needed to start.").assertExists()
+        rule.onNodeWithText("Back to You").performScrollTo().performClick(); rule.waitForIdle()
+        assertTrue(!m.howOpen)
+        // the first visit to Today shows the daily card; Got it dismisses it for good
+        m.tab = Tab.Today; rule.waitForIdle()
+        rule.onNodeWithText("Daily boards").assertExists(); shot("15-card")
+        rule.onNodeWithText("Got it").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Daily boards").assertDoesNotExist()
+        assertTrue(m.pl.seen?.get("daily") == true)
+        m.tab = Tab.Path; rule.waitForIdle(); m.tab = Tab.Today; rule.waitForIdle()
+        rule.onNodeWithText("Got it").assertDoesNotExist()
+    }
+
+    @Test fun casualCardAfterLevelFive() {
+        val m = model()
+        // five levels finished
+        for (n in 1..5) m.pl.done["p:$n"] = 1
+        m.update { }
+        rule.setContent { RootScreen(m) }
+        rule.waitForIdle(); shot("16-casual")
+        rule.onNodeWithText("Casual mode").assertExists()
+        rule.onNodeWithText("Off").performClick(); rule.waitForIdle()
+        assertTrue(m.pl.lock == true)
+        rule.onNodeWithText("Done").performClick(); rule.waitForIdle()
+        assertTrue(m.pl.cas == true)
+        rule.onNodeWithText("Done").assertDoesNotExist()
     }
 
     /** Where a tile sits on the screen. The play screen is a column: header, board, side panel; the board is found by search. */

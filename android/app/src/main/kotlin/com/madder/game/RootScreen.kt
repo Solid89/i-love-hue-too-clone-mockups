@@ -21,6 +21,11 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,14 +33,17 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import madder.BGS
+import madder.pathDone
 
 @Composable
-fun RootScreen(m: AppModel) {
+fun RootScreen(m: AppModel, withTitle: Boolean = false) {
+    var showTitle by remember { mutableStateOf(withTitle) }
     val pl = m.pl
     // The Event page is always midnight blue, so the whole screen including the tab bar follows it.
     val theme = if (m.tab == Tab.Event && m.session == null) NightTheme else MadTheme.from(BGS.getOrNull(pl.bg)?.color ?: "#c9c9c9")
     CompositionLocalProvider(LocalMad provides theme) {
         Box(Modifier.fillMaxSize().background(theme.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
+            LaunchedEffect(m.tab, m.session == null) { if (m.session == null) m.coachTab(current(m)) }
             if (m.session != null) PlayScreen(m)
             else Column(Modifier.fillMaxSize()) {
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
@@ -54,9 +62,15 @@ fun RootScreen(m: AppModel) {
                 }
                 TabBar(m)
             }
+            if (m.session == null && m.tab == Tab.Path && m.e.pathDone(pl) >= 5 && pl.cas != true && !showTitle) CasualCard(m)
+            m.card?.let { if (!showTitle) TutorialCard(m, it) }
+            if (m.howOpen) HowToScreen(m)
+            if (showTitle) TitleScreen(m) { showTitle = false }
         }
     }
 }
+
+private fun current(m: AppModel): Tab = if (m.tabOpen(m.tab) || m.tab == Tab.You || m.tab == Tab.Path) m.tab else Tab.Path
 
 @Composable
 private fun ComingSoon(tab: Tab) {

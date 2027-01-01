@@ -52,6 +52,11 @@ fun YouScreen(m: AppModel, wide: Boolean) {
         Body("$n board${if (n == 1) "" else "s"} finished, ${pl.found.size} of ${e.pigments.size} pigments found", bold = true)
         if (note.isNotEmpty()) Body(note, bold = true)
         NoteCard {
+            Heading("How to play")
+            Body("The goal, the controls, stars, pigments and everything else, in short.", size = 15f)
+            PillButton("How to play", filled = true) { m.howOpen = true }
+        }
+        NoteCard {
             Heading("Moving tiles")
             Chips(listOf("Drag", "Tap"), if (pl.tap == true) 1 else 0) { i -> m.update { it.tap = i == 1 } }
             Body(if (pl.tap == true) "Tap one tile, then another, to swap them." else "Drag a tile onto another to swap them.", size = 15f)

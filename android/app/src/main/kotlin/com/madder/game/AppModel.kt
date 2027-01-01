@@ -32,6 +32,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** The pigment picked on the shelf wall, or null to show the newest one found. */
     /** Which corner of the mixer the next pigment goes to. */
     var corner by mutableIntStateOf(0)
+    /** A tutorial card waiting for the player to tap Got it. */
+    var card by mutableStateOf<String?>(null); private set
+    /** The How to play page, opened from You. */
+    var howOpen by mutableStateOf(false)
     var shelfAt by mutableStateOf<Int?>(null)
     var peek by mutableStateOf(false); private set
     var openCount by mutableIntStateOf(0); private set
@@ -133,7 +137,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             sound.note(l, 0.026, false, 0.16)
             val star = s.star; val board = s.b
             viewModelScope.launch { delay(800); sound.fanfare(board, star) }
-        } else sound.note(l, 0.026, e.stuck(s, b), 0.16)
+            coachWin()
+        } else { sound.note(l, 0.026, e.stuck(s, b), 0.16); coachStuck() }
         return r
     }
 
@@ -148,10 +153,22 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val s = sessionRef ?: return
         val q = e.place(s, pl, today) ?: return
         markStuckSeen()
-        if (s.done) { val star = s.star; val board = s.b; viewModelScope.launch { delay(800); sound.fanfare(board, star) } }
+        if (s.done) { val star = s.star; val board = s.b; viewModelScope.launch { delay(800); sound.fanfare(board, star) }; coachWin() }
         else sound.note(s.b.labs[s.p[q.to]][0], 0.026, false, 0.16)
         save(); bump(); fly(q)
     }
+
+    // ---- tutorial cards. Each shows once, and only for a first the player has not had yet.
+
+    private fun showCard(id: String) { if (card == null) card = id }
+    fun dismissCard() {
+        val id = card ?: return
+        card = null
+        update { val s = it.seen ?: mutableMapOf(); s[id] = true; it.seen = s }
+    }
+    fun coachTab(t: Tab) { e.cardForTab(pl, t.name.lowercase())?.let { showCard(it) } }
+    private fun coachWin() { viewModelScope.launch { delay(1600); sessionRef?.let { s -> e.cardForWin(pl, s)?.let { showCard(it) } } } }
+    private fun coachStuck() { viewModelScope.launch { delay(700); sessionRef?.let { s -> e.cardForStuck(pl, s)?.let { showCard(it) } } } }
 
     // ---- players and codes
 

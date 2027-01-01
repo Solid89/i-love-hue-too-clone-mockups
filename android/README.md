@@ -19,10 +19,12 @@ The Shelf is built too (pigment wall, sets, awards, gallery).
 
 Event is built (twelve-petal rose, weekend boards, gifts).
 
+How to play, the one-time tutorial cards, the Casual mode card after level 5 and the title page are built.
+
 Mix is built (corners, shapes, size, play), and the Shelf has its "Mix a board with it" button.
 
-Not built yet: How to play, the title page, the
-tutorial cards, calm music, Play Games, reminders, backup and sync, Play Billing. The tab bar shows only Path for now.
+Not built yet: the
+calm music, Play Games, reminders, backup and sync, Play Billing. The tab bar shows only Path for now.
 
 ## Build and test
 

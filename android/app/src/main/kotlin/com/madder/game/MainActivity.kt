@@ -15,6 +15,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         lifecycle.addObserver(LifecycleEventObserver { _, ev -> if (ev == Lifecycle.Event.ON_START) model.refreshDay() })
-        setContent { RootScreen(model) }
+        setContent { RootScreen(model, withTitle = true) }
     }
 }
