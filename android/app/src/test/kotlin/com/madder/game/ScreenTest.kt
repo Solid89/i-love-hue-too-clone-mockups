@@ -269,6 +269,37 @@ class ScreenTest {
         m.setForeground(false)
     }
 
+    @Test fun remindersAreScheduledOnlyWhenOnAndShowWhenTheyFire() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        org.robolectric.Shadows.shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        val alarms = org.robolectric.Shadows.shadowOf(app.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager)
+        val m = model()
+        // off by default: nothing waits
+        m.refreshReminders()
+        assertEquals(0, alarms.scheduledAlarms.size)
+        m.setNotify(true)
+        assertTrue(m.pl.notify == true && !m.notifyDenied)
+        assertEquals(3, alarms.scheduledAlarms.size, "a day, three days and a week out, and no more")
+        val hours = alarms.scheduledAlarms.map { java.time.Instant.ofEpochMilli(it.triggerAtTime).atZone(java.time.ZoneId.systemDefault()).hour }
+        assertTrue(hours.all { it == 18 }, "six in the evening")
+        // an alarm firing puts a notification up
+        val first = alarms.scheduledAlarms.minByOrNull { it.triggerAtTime }!!
+        val sent = org.robolectric.Shadows.shadowOf(first.operation).savedIntent
+        assertEquals(ReminderReceiver::class.java.name, sent.component?.className, "the alarm goes to the reminder receiver")
+        ReminderReceiver().onReceive(app, sent)   // what Android does when the alarm fires
+        val shown = org.robolectric.Shadows.shadowOf(app.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager).allNotifications
+        assertEquals(1, shown.size)
+        // turning them off takes every one away
+        m.setNotify(false)
+        assertEquals(0, alarms.scheduledAlarms.size)
+        // when Android says no, the setting stays off and the screen says why
+        org.robolectric.Shadows.shadowOf(app).denyPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        m.askNotifyPermission = { done -> done(false) }
+        m.setNotify(true)
+        assertTrue(m.pl.notify != true && m.notifyDenied)
+        assertEquals(0, alarms.scheduledAlarms.size)
+    }
+
     /** Where a tile sits on the screen. The play screen is a column: header, board, side panel; the board is found by search. */
     private fun tileCenter(m: AppModel, i: Int, root: androidx.compose.ui.geometry.Size): Offset {
         val node = rule.onNode(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription, listOf("Puzzle board with ${m.session!!.b.n} tiles"))).fetchSemanticsNode()

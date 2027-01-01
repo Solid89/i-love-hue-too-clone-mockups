@@ -164,6 +164,23 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         save(); bump(); fly(q)
     }
 
+    // ---- reminders
+
+    var notifyDenied by mutableStateOf(false); private set
+    /** Set by the activity: asks Android for permission to show notifications, then reports the answer. */
+    var askNotifyPermission: ((onAnswer: (Boolean) -> Unit) -> Unit)? = null
+
+    /** Puts the reminders in line with the setting, counted from today. */
+    fun refreshReminders() { Notifier.schedule(getApplication(), e.reminders(pl, today)) }
+
+    fun setNotify(on: Boolean) {
+        notifyDenied = false
+        if (!on) { update { it.notify = false }; refreshReminders(); return }
+        val finish = { granted: Boolean -> update { it.notify = granted }; notifyDenied = !granted; refreshReminders() }
+        val ask = askNotifyPermission
+        if (Notifier.canPost(getApplication()) || ask == null) finish(Notifier.canPost(getApplication())) else ask(finish)
+    }
+
     // ---- tutorial cards. Each shows once, and only for a first the player has not had yet.
 
     private fun showCard(id: String) { if (card == null) card = id }

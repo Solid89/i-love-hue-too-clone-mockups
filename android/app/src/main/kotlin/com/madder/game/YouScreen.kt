@@ -67,6 +67,15 @@ fun YouScreen(m: AppModel, wide: Boolean) {
             Body(casualText(pl.lock == true), size = 15f)
         }
         NoteCard {
+            Heading("Reminders")
+            Chips(listOf("Off", "On"), if (pl.notify == true) 1 else 0) { i -> m.setNotify(i == 1) }
+            Body(
+                if (pl.notify == true) "A quiet reminder a day, three days and a week after you last played, at six in the evening. Then nothing more until you play again."
+                else "Off. Turn it on for a few gentle reminders when you have been away. They stay on this device.", size = 15f,
+            )
+            if (m.notifyDenied) Body("Notifications are off for Madder in Android Settings. Turn them on there, then try again.", bold = true, size = 15f)
+        }
+        NoteCard {
             Heading("Sound")
             Chips(listOf("Tile sounds on", "Tile sounds off"), if (pl.mute == true) 1 else 0) { i -> m.update { it.mute = i == 1 } }
             BasicText("Music", style = mad(16f, FontWeight.SemiBold, t.ink))
