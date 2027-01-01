@@ -26,6 +26,7 @@ import org.robolectric.annotation.GraphicsMode
 import madder.inPlace
 import madder.stuck
 import madder.packCode
+import madder.ShapeSize
 
 // These draw the real screens with the Android graphics code, then play a board with simulated touches.
 @RunWith(RobolectricTestRunner::class)
@@ -123,6 +124,27 @@ class ScreenTest {
         m.tab = Tab.Today; rule.waitForIdle()
         rule.onNodeWithText("Play today’s board").performClick(); rule.waitForIdle()
         assertTrue(m.session?.b?.id?.startsWith("d:") == true)
+    }
+
+    @Test fun shelfShowsPigmentsSetsAwardsAndGallery() {
+        val m = model()
+        m.update { it.open = true }
+        rule.setContent { RootScreen(m) }
+        m.tab = Tab.Shelf; rule.waitForIdle(); shot("8-shelf-pigments")
+        rule.onNodeWithText("of 46 found", substring = true).assertExists()
+        // tapping a wall tile picks that pigment
+        val wall = rule.onNode(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription, listOf("Your pigments, one per tile"))).fetchSemanticsNode().boundsInRoot
+        val W = m.e.wall
+        val f = BoardFrame(ShapeSize(W.w, W.h, W.t), androidx.compose.ui.geometry.Size(wall.width, wall.height), shouldTurn(ShapeSize(W.w, W.h, W.t), androidx.compose.ui.geometry.Size(wall.width, wall.height)))
+        val k = 5
+        val c = W.t[W.a.indexOf(k)].let { q -> val pts = f.poly(q); Offset(pts.map { it.x }.average().toFloat(), pts.map { it.y }.average().toFloat()) }
+        rule.onRoot().performTouchInput { down(Offset(wall.left + c.x, wall.top + c.y)); up() }
+        rule.waitForIdle()
+        assertEquals(k, m.shelfAt)
+        for (t in listOf(ShelfTab.Sets to "sets", ShelfTab.Awards to "awards", ShelfTab.Gallery to "gallery")) {
+            m.shelfTab = t.first; rule.waitForIdle(); shot("9-shelf-${t.second}")
+        }
+        rule.onNodeWithText("Finish a board and it hangs here.").assertExists()
     }
 
     /** Where a tile sits on the screen. The play screen is a column: header, board, side panel; the board is found by search. */

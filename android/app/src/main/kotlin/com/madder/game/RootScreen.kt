@@ -43,6 +43,7 @@ fun RootScreen(m: AppModel) {
                         when (m.tab) {
                             Tab.Path -> PathScreen(m, wide)
                             Tab.Today -> TodayScreen(m, wide)
+                            Tab.Shelf -> ShelfScreen(m, wide)
                             Tab.You -> YouScreen(m, wide)
                             else -> ComingSoon(m.tab)
                         }

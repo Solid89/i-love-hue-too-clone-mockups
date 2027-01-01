@@ -14,6 +14,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import madder.*
 
+enum class ShelfTab(val title: String) { Pigs("Pigments"), Sets("Sets"), Awards("Awards"), Gallery("Gallery") }
+
 enum class Tab(val title: String) { Path("Path"), Today("Today"), Event("Event"), Shelf("Shelf"), Mix("Mix"), You("You") }
 
 /** The game's state. The rules live in the shared engine; this holds the player's file and the board being played. */
@@ -26,6 +28,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var today = dayKey(); private set
     var store: Store; private set
     var tab by mutableStateOf(Tab.Path)
+    var shelfTab by mutableStateOf(ShelfTab.Pigs)
+    /** The pigment picked on the shelf wall, or null to show the newest one found. */
+    var shelfAt by mutableStateOf<Int?>(null)
     var peek by mutableStateOf(false); private set
     var openCount by mutableIntStateOf(0); private set
     /** A swap the board should animate, caused by Undo or Place one. */
