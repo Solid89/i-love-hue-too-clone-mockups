@@ -13,7 +13,9 @@ Written but not yet exercised by any test or device: the outline of the tile a d
 the memory look, the lantern, the level 1 tremble (and its outline for people who turned animations off), backgrounds,
 tile and win sounds, haptics, the saved file's reload, and the streak line.
 
-Not built yet: Today, Event, Shelf (pigments, sets, awards, gallery), Mix, You, How to play, the title page, the
+Today and You are built (settings, players, code copy and load, privacy and support links; pictures in the tests).
+
+Not built yet: Event, Shelf (pigments, sets, awards, gallery), Mix, How to play, the title page, the
 tutorial cards, calm music, Play Games, reminders, backup and sync, Play Billing. The tab bar shows only Path for now.
 
 ## Build and test

@@ -146,6 +146,30 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         save(); bump(); fly(q)
     }
 
+    // ---- players and codes
+
+    fun switchPlayer(key: String) {
+        if (store.players[key] == null || key == store.cur) return
+        lookJob?.cancel(); sessionRef = null; peek = false; previews.clear()
+        store.cur = key
+        e.tidy(pl, today)
+        save(); bump(); applyAudio()
+    }
+
+    fun addPlayer(name: String) {
+        val key = e.nextPlayerKey(store)
+        store.players[key] = e.newPlayer(name, today)
+        switchPlayer(key)
+    }
+
+    /** Adds what a code holds to the current player. Returns how much was added, or null if it is not a Madder code. */
+    fun loadCode(text: String): Int? {
+        val other = try { e.readCode(text) } catch (_: Exception) { return null }
+        var added = 0
+        update { added = e.mergeInto(it, other) }
+        return added
+    }
+
     fun tabOpen(t: Tab): Boolean = e.tabOpen(pl, t.name.lowercase())
 }
 

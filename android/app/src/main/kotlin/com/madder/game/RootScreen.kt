@@ -40,8 +40,12 @@ fun RootScreen(m: AppModel) {
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                     val wide = maxWidth >= 600.dp
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                        if (m.tab == Tab.Path) PathScreen(m, wide)
-                        else ComingSoon(m.tab)
+                        when (m.tab) {
+                            Tab.Path -> PathScreen(m, wide)
+                            Tab.Today -> TodayScreen(m, wide)
+                            Tab.You -> YouScreen(m, wide)
+                            else -> ComingSoon(m.tab)
+                        }
                     }
                 }
                 TabBar(m)

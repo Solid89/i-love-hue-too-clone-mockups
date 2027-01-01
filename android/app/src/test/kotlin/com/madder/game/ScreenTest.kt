@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.down
 import androidx.compose.ui.test.moveTo
@@ -24,6 +25,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import madder.inPlace
 import madder.stuck
+import madder.packCode
 
 // These draw the real screens with the Android graphics code, then play a board with simulated touches.
 @RunWith(RobolectricTestRunner::class)
@@ -90,6 +92,37 @@ class ScreenTest {
         rule.waitForIdle()
         shot("5-tablet-play")
         rule.onNodeWithText("Hold to peek").assertExists()
+    }
+
+    @Test fun todayAndYouScreensWork() {
+        val m = model()
+        m.update { it.open = true }   // opens every tab, as the "Open everything" button does
+        rule.setContent { RootScreen(m) }
+        rule.waitForIdle()
+        m.tab = Tab.Today; rule.waitForIdle(); shot("6-today")
+        rule.onNodeWithText("Play today’s board").assertExists()
+        m.tab = Tab.You; rule.waitForIdle(); shot("7-you")
+        rule.onNodeWithText("Players on this device").assertExists()
+        // settings write to the player
+        rule.onNodeWithText("Tap").performClick(); rule.waitForIdle()
+        assertTrue(m.pl.tap == true)
+        rule.onNodeWithText("Off").performClick(); rule.waitForIdle()   // casual mode Off = lock on
+        assertTrue(m.pl.lock == true)
+        // a second player has a separate shelf, and the first is still there
+        val first = m.store.cur
+        m.addPlayer("Friend")
+        assertEquals("Friend", m.pl.name)
+        assertTrue(m.store.players.size == 2 && m.store.cur != first)
+        m.switchPlayer(first)
+        assertEquals(true, m.pl.tap)
+        // a code round trip adds nothing new, and a bad code is refused
+        val code = m.e.packCode(m.pl)
+        assertEquals(0, m.loadCode(code))
+        assertEquals(null, m.loadCode("not a code"))
+        // today's board opens
+        m.tab = Tab.Today; rule.waitForIdle()
+        rule.onNodeWithText("Play today’s board").performClick(); rule.waitForIdle()
+        assertTrue(m.session?.b?.id?.startsWith("d:") == true)
     }
 
     /** Where a tile sits on the screen. The play screen is a column: header, board, side panel; the board is found by search. */
