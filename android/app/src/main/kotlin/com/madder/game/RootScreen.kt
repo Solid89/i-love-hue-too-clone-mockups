@@ -32,7 +32,8 @@ import madder.BGS
 @Composable
 fun RootScreen(m: AppModel) {
     val pl = m.pl
-    val theme = MadTheme.from(BGS.getOrNull(pl.bg)?.color ?: "#c9c9c9")
+    // The Event page is always midnight blue, so the whole screen including the tab bar follows it.
+    val theme = if (m.tab == Tab.Event && m.session == null) NightTheme else MadTheme.from(BGS.getOrNull(pl.bg)?.color ?: "#c9c9c9")
     CompositionLocalProvider(LocalMad provides theme) {
         Box(Modifier.fillMaxSize().background(theme.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
             if (m.session != null) PlayScreen(m)
@@ -43,6 +44,7 @@ fun RootScreen(m: AppModel) {
                         when (m.tab) {
                             Tab.Path -> PathScreen(m, wide)
                             Tab.Today -> TodayScreen(m, wide)
+                            Tab.Event -> EventScreen(m, wide)
                             Tab.Shelf -> ShelfScreen(m, wide)
                             Tab.You -> YouScreen(m, wide)
                             else -> ComingSoon(m.tab)

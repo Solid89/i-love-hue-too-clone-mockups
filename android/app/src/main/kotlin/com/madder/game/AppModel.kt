@@ -25,7 +25,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private var version by mutableIntStateOf(0)
     private fun bump() { version++ }
 
-    var today = dayKey(); private set
+    var today = dayKey(); internal set
     var store: Store; private set
     var tab by mutableStateOf(Tab.Path)
     var shelfTab by mutableStateOf(ShelfTab.Pigs)

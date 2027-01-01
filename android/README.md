@@ -17,7 +17,9 @@ Today and You are built (settings, players, code copy and load, privacy and supp
 
 The Shelf is built too (pigment wall, sets, awards, gallery).
 
-Not built yet: Event, Mix, How to play, the title page, the
+Event is built (twelve-petal rose, weekend boards, gifts).
+
+Not built yet: Mix, How to play, the title page, the
 tutorial cards, calm music, Play Games, reminders, backup and sync, Play Billing. The tab bar shows only Path for now.
 
 ## Build and test

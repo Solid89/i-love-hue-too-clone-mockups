@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.down
 import androidx.compose.ui.test.moveTo
@@ -26,6 +27,8 @@ import org.robolectric.annotation.GraphicsMode
 import madder.inPlace
 import madder.stuck
 import madder.packCode
+import madder.eventState
+import madder.EVENTS
 import madder.ShapeSize
 
 // These draw the real screens with the Android graphics code, then play a board with simulated touches.
@@ -145,6 +148,35 @@ class ScreenTest {
             m.shelfTab = t.first; rule.waitForIdle(); shot("9-shelf-${t.second}")
         }
         rule.onNodeWithText("Finish a board and it hangs here.").assertExists()
+    }
+
+    @Test fun eventScreenDrawsTheRoseAndOpensAPetalByTouch() {
+        val m = model()
+        m.update { it.open = true }
+        // the second day of the first seasonal event, so a petal is open whatever today's date really is
+        m.today = "2027-%02d-%02d".format(EVENTS[0].m, EVENTS[0].d + 1)
+        rule.setContent { RootScreen(m) }
+        m.tab = Tab.Event; rule.waitForIdle(); shot("10-event")
+        rule.onNodeWithText("Weekend:", substring = true).assertExists()
+        rule.onNodeWithText("See the whole rose").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Back to my progress").assertExists()   // the button flipped, so every petal is lit
+        rule.onNodeWithText("Back to my progress").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("See the whole rose").assertExists()
+        val ev = m.e.eventState(m.today)
+        assertTrue(ev.live && ev.open >= 1, "the event is running on the chosen day")
+        run {
+            // tap the centre of the first open petal
+            val rose = rule.onNode(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription, listOf("Twelve petals, one for each board")))
+            rose.performScrollTo(); rule.waitForIdle()   // the page was scrolled down to the buttons
+            val r = rose.fetchSemanticsNode().boundsInRoot
+            val sc = minOf(r.width, r.height) / 1150f
+            val t = m.e.rose.first { it.n == 0 }
+            val xs = (0 until t.q.size / 2).map { (t.q[it * 2].toFloat() + 75) * sc }
+            val ys = (0 until t.q.size / 2).map { (t.q[it * 2 + 1].toFloat() + 75) * sc }
+            rule.onRoot().performTouchInput { down(Offset(r.left + xs.average().toFloat(), r.top + ys.average().toFloat())); up() }
+            rule.waitForIdle()
+            assertTrue(m.session?.b?.id?.startsWith("e:") == true, "an open petal starts its board")
+        }
     }
 
     /** Where a tile sits on the screen. The play screen is a column: header, board, side panel; the board is found by search. */

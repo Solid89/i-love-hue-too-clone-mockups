@@ -58,7 +58,7 @@ fun StreakLine(n: Int, safe: Boolean) {
 }
 
 @Composable
-private fun MiniBoard(m: AppModel, id: String, label: String, sub: String? = null, modifier: Modifier = Modifier) {
+fun MiniBoard(m: AppModel, id: String, label: String, sub: String? = null, modifier: Modifier = Modifier) {
     val t = LocalMad.current
     val b = m.e.myBoard(m.pl, id)
     val done = m.pl.done[id] != null
