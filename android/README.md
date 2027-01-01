@@ -23,8 +23,8 @@ How to play, the one-time tutorial cards, the Casual mode card after level 5 and
 
 Mix is built (corners, shapes, size, play), and the Shelf has its "Mix a board with it" button.
 
-Not built yet: the
-calm music, Play Games, reminders, backup and sync, Play Billing. The tab bar shows only Path for now.
+Not built yet:
+calm music, Play Games, reminders, backup and sync, Play Billing.
 
 ## Build and test
 
