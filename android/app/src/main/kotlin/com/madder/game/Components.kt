@@ -43,8 +43,9 @@ fun polyPath(pts: List<Offset>): Path {
     return p
 }
 
-fun DrawScope.fillTile(pts: List<Offset>, color: Color, scale: Float) {
-    val path = polyPath(pts)
+fun DrawScope.fillTile(pts: List<Offset>, color: Color, scale: Float) = fillTile(polyPath(pts), color, scale)
+
+fun DrawScope.fillTile(path: Path, color: Color, scale: Float) {
     drawPath(path, color, style = Fill)
     drawPath(path, color, style = Stroke(width = 1.5f * scale, join = StrokeJoin.Round))
 }

@@ -59,3 +59,16 @@ fun inside(p: Offset, poly: List<Offset>): Boolean {
     }
     return c
 }
+
+/** Where every tile of a board sits in a box. Built once per board and box size, then reused by drawing and touch. */
+class TileLayout(val frame: BoardFrame, val polys: List<List<Offset>>, val centers: List<Offset>) {
+    val paths: List<androidx.compose.ui.graphics.Path> = polys.map { polyPath(it) }
+
+    companion object {
+        fun of(b: madder.Board, box: Size): TileLayout {
+            val S = b.geo.S
+            val f = BoardFrame(S, box, shouldTurn(S, box))
+            return TileLayout(f, S.t.map { f.poly(it) }, b.geo.c.map { f.point(it[0], it[1]) })
+        }
+    }
+}

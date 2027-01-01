@@ -83,8 +83,8 @@ fun BoardView(m: AppModel, modifier: Modifier = Modifier) {
     var box by remember { mutableStateOf(IntSize.Zero) }
     var clock by remember { mutableLongStateOf(0L) }
 
-    fun frame(): BoardFrame { val sz = Size(box.width.toFloat(), box.height.toFloat()); return BoardFrame(s.b.geo.S, sz, shouldTurn(s.b.geo.S, sz)) }
-    fun centers(f: BoardFrame): List<Offset> = s.b.geo.c.map { f.point(it[0], it[1]) }
+    // The outlines only change with the board or the box, so work them out once, not on every frame and every touch.
+    val layout = remember(s.b.id, s.b.n, box) { TileLayout.of(s.b, Size(box.width.toFloat(), box.height.toFloat())) }
 
     val jiggle: Int? = if (s.b.level == 1 && !grabbed && s.m == 0 && !s.done && !s.showing) (0 until s.b.n).firstOrNull { !m.e.stuck(s, it) && !m.e.inPlace(s.b, s.p, it) } else null
     LaunchedEffect(jiggle != null && !calm) {
@@ -120,7 +120,7 @@ fun BoardView(m: AppModel, modifier: Modifier = Modifier) {
 
     LaunchedEffect(m.flight?.n) {
         val fl = m.flight ?: return@LaunchedEffect
-        if (box.width > 0) trade(fl.a, fl.b, null, centers(frame()))
+        if (box.width > 0) trade(fl.a, fl.b, null, layout.centers)
     }
 
     // tiles arrive one after another when a board opens
@@ -175,13 +175,12 @@ fun BoardView(m: AppModel, modifier: Modifier = Modifier) {
         modifier.fillMaxSize()
             .onSizeChanged { box = it }
             .semantics { contentDescription = "Puzzle board with ${s.b.n} tiles" }
-            .pointerInput(key, s.b.id) {
+            .pointerInput(key, s.b.id, layout) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
-                    val sz = Size(size.width.toFloat(), size.height.toFloat())
-                    val f = BoardFrame(s.b.geo.S, sz, shouldTurn(s.b.geo.S, sz))
-                    val polys = s.b.geo.S.t.map { f.poly(it) }
-                    val c = centers(f)
+                    val f = layout.frame
+                    val polys = layout.polys
+                    val c = layout.centers
                     fun spotAt(p: Offset): Int? { for (i in polys.indices) if (inside(p, polys[i])) return i; return null }
                     if (s.b.tw == "lantern" && !s.done) lamp = f.unpoint(down.position)
                     var h: Held? = null
@@ -234,9 +233,10 @@ fun BoardView(m: AppModel, modifier: Modifier = Modifier) {
                 }
             },
     ) {
-        val f = BoardFrame(s.b.geo.S, size, shouldTurn(s.b.geo.S, size))
-        val polys = s.b.geo.S.t.map { f.poly(it) }
-        val cs = centers(f)
+        val f = layout.frame
+        val polys = layout.polys
+        val cs = layout.centers
+        val paths = layout.paths
         val cur = held ?: back
         val showSolved = m.peek || s.showing
         val order = polys.indices.sortedBy { if (lifted[it] == true) 1 else 0 }
@@ -247,10 +247,10 @@ fun BoardView(m: AppModel, modifier: Modifier = Modifier) {
             val pop = pops[i]?.value ?: 1f
             translate(o.x, o.y) {
                 scale(pop, pop, cs[i]) {
-                    if (jiggle == i && !calm) rotate(tremble(), cs[i]) { fillTile(polys[i], col, f.scale) }
+                    if (jiggle == i && !calm) rotate(tremble(), cs[i]) { fillTile(paths[i], col, f.scale) }
                     else {
-                        fillTile(polys[i], col, f.scale)
-                        if (jiggle == i && calm) drawPath(polyPath(polys[i]), theme.ink, style = Stroke(6f * f.scale, join = StrokeJoin.Round))
+                        fillTile(paths[i], col, f.scale)
+                        if (jiggle == i && calm) drawPath(paths[i], theme.ink, style = Stroke(6f * f.scale, join = StrokeJoin.Round))
                     }
                 }
             }
@@ -259,15 +259,15 @@ fun BoardView(m: AppModel, modifier: Modifier = Modifier) {
             val r = (if (s.b.n < 21) 14f else if (s.b.fix.size > 12) 7f else 9f) * f.scale
             for (i in polys.indices) if (m.e.stuck(s, i)) drawCircle((if (s.b.labs[i][0] > 0.45) colorOf("#161616") else Color.White).copy(alpha = lantern(i)), r, cs[i])
         }
-        held?.over?.let { o -> drawPath(polyPath(polys[o]), theme.ink, style = Stroke(7f * f.scale, join = StrokeJoin.Round)) }
+        held?.over?.let { o -> drawPath(paths[o], theme.ink, style = Stroke(7f * f.scale, join = StrokeJoin.Round)) }
         val sl = sel
-        if (sl != null && held == null && !s.done && !m.peek) drawPath(polyPath(polys[sl]), theme.ink, style = Stroke(7f * f.scale, join = StrokeJoin.Round))
+        if (sl != null && held == null && !s.done && !m.peek) drawPath(paths[sl], theme.ink, style = Stroke(7f * f.scale, join = StrokeJoin.Round))
         if (cur != null && !m.peek && !s.done && cur.i < polys.size) {
             val k = if (cur.moved) 1.06f else 1f
             translate(cur.t.x, cur.t.y) {
                 scale(k, k, cs[cur.i]) {
-                    drawPath(polyPath(polys[cur.i]), colorOf(s.b.cols[s.p[cur.i]]))
-                    drawPath(polyPath(polys[cur.i]), theme.ink, style = Stroke(7f * f.scale, join = StrokeJoin.Round))
+                    drawPath(paths[cur.i], colorOf(s.b.cols[s.p[cur.i]]))
+                    drawPath(paths[cur.i], theme.ink, style = Stroke(7f * f.scale, join = StrokeJoin.Round))
                 }
             }
         }
