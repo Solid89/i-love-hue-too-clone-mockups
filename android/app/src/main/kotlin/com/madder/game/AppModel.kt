@@ -48,6 +48,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val file = File(app.filesDir, "madder.json")
     private var lookJob: Job? = null
 
+    /** True until the activity says it is in front, so nothing plays before then. */
+    private var backgrounded = true
+
     init {
         val text = try { if (file.exists()) file.readText() else null } catch (_: Exception) { null }
         store = e.decodeStore(text, today)
@@ -79,7 +82,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         applyAudio()
     }
 
-    fun applyAudio() { sound.muted = pl.mute == true }
+    fun applyAudio() { sound.muted = pl.mute == true; sound.setMusic(pl.music ?: 1, !backgrounded) }
+
+    /** Music stops when the app is not in front. */
+    fun setForeground(on: Boolean) { backgrounded = !on; applyAudio() }
 
     val streak: Int get() = e.streak(pl, today)
 

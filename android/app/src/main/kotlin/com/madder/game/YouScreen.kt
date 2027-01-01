@@ -69,6 +69,8 @@ fun YouScreen(m: AppModel, wide: Boolean) {
         NoteCard {
             Heading("Sound")
             Chips(listOf("Tile sounds on", "Tile sounds off"), if (pl.mute == true) 1 else 0) { i -> m.update { it.mute = i == 1 } }
+            BasicText("Music", style = mad(16f, FontWeight.SemiBold, t.ink))
+            Chips(listOf("Off", "Soft", "Fuller"), pl.music ?: 1) { i -> m.update { it.music = i } }
         }
         NoteCard {
             Heading("Board size")

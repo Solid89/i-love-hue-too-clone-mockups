@@ -116,7 +116,7 @@ class ScreenTest {
         // settings write to the player
         rule.onNodeWithText("Tap").performClick(); rule.waitForIdle()
         assertTrue(m.pl.tap == true)
-        rule.onNodeWithText("Off").performClick(); rule.waitForIdle()   // casual mode Off = lock on
+        rule.onAllNodesWithText("Off")[0].performClick(); rule.waitForIdle()   // the first Off is Casual mode; Off = lock on
         assertTrue(m.pl.lock == true)
         // a second player has a separate shelf, and the first is still there
         val first = m.store.cur
@@ -250,6 +250,23 @@ class ScreenTest {
         rule.onNodeWithText("Done").performClick(); rule.waitForIdle()
         assertTrue(m.pl.cas == true)
         rule.onNodeWithText("Done").assertDoesNotExist()
+    }
+
+    @Test fun musicStartsInFrontStopsInTheBackgroundAndFollowsTheChip() {
+        val m = model()
+        // nothing plays before the app is in front
+        assertTrue(!m.sound.musicPlaying)
+        m.setForeground(true)
+        assertTrue(m.sound.musicPlaying, "soft music is the default")
+        m.setForeground(false)
+        assertTrue(!m.sound.musicPlaying, "stops in the background")
+        m.update { it.music = 0 }
+        m.setForeground(true)
+        assertTrue(!m.sound.musicPlaying, "Off means off")
+        m.update { it.music = 2 }
+        assertTrue(m.sound.musicPlaying)
+        assertEquals(2, m.sound.musicLevel)
+        m.setForeground(false)
     }
 
     /** Where a tile sits on the screen. The play screen is a column: header, board, side panel; the board is found by search. */

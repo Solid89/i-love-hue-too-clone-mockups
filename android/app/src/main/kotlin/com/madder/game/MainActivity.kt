@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        lifecycle.addObserver(LifecycleEventObserver { _, ev -> if (ev == Lifecycle.Event.ON_START) model.refreshDay() })
+        lifecycle.addObserver(LifecycleEventObserver { _, ev -> when (ev) { Lifecycle.Event.ON_START -> { model.refreshDay(); model.setForeground(true) }; Lifecycle.Event.ON_STOP -> model.setForeground(false); else -> {} } })
         setContent { RootScreen(model, withTitle = true) }
     }
 }
