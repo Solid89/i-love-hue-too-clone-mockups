@@ -300,6 +300,47 @@ class ScreenTest {
         assertEquals(0, alarms.scheduledAlarms.size)
     }
 
+    @Test fun gamesReporterSendsOnlyWhatGrewAndSkipsUnsetIds() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        app.getSharedPreferences("madder.games", android.content.Context.MODE_PRIVATE).edit().clear().commit()
+        class Fake(override var signedIn: Boolean) : GamesClient {
+            val progress = ArrayList<Triple<String, Boolean, Int>>(); val scores = ArrayList<Pair<String, Long>>()
+            override fun setProgress(consoleId: String, done: Boolean, steps: Int) { progress.add(Triple(consoleId, done, steps)) }
+            override fun submitScore(consoleId: String, score: Long) { scores.add(consoleId to score) }
+            override fun showAchievements() {}
+        }
+        val fake = Fake(false)
+        val r = GamesReporter(app, fake) { id -> if (id == "madder.first" || id == "madder.lb.pigments") "CONSOLE_$id" else "" }   // only two ids set up
+        val m = model()
+        for (n in 1..3) m.pl.done["p:$n"] = 1
+        r.report(m.e, m.pl)
+        assertTrue(fake.progress.isEmpty() && fake.scores.isEmpty(), "nothing is sent when signed out")
+        fake.signedIn = true
+        r.report(m.e, m.pl)
+        assertEquals(listOf(Triple("CONSOLE_madder.first", true, 1)), fake.progress, "only the id that is set up, and it is done")
+        assertEquals(listOf("CONSOLE_madder.lb.pigments"), fake.scores.map { it.first })
+        r.report(m.e, m.pl)
+        assertEquals(1, fake.progress.size, "reporting again sends nothing new")
+        assertEquals(1, fake.scores.size)
+        assertTrue(!GamesReporter.configured(app), "blank project id means Play Games stays off")
+    }
+
+    @Test fun streakShowsOnTodayAndAwards() {
+        val m = model()
+        m.update { it.open = true; it.seen = mutableMapOf("daily" to true) }
+        m.pl.run = madder.Streak(madder.dayNum(m.today), 3, 5)   // three days running, played today, best five
+        m.update { }
+        rule.setContent { RootScreen(m) }
+        m.tab = Tab.Today; rule.waitForIdle(); shot("17-streak")
+        rule.onNodeWithText("day streak. Today is done.").assertExists()
+        m.tab = Tab.Shelf; m.shelfTab = ShelfTab.Awards; rule.waitForIdle()
+        rule.onNodeWithText("Best streak 5 days, now 3.", substring = true).assertExists()
+        // a streak played yesterday asks for a board today
+        m.pl.run = madder.Streak(madder.dayNum(m.today) - 1, 3, 5); m.update { }
+        m.tab = Tab.Today; rule.waitForIdle()
+        rule.onNodeWithText("day streak. Finish a board today to keep it.").assertExists()
+    }
+
     /** Where a tile sits on the screen. The play screen is a column: header, board, side panel; the board is found by search. */
     private fun tileCenter(m: AppModel, i: Int, root: androidx.compose.ui.geometry.Size): Offset {
         val node = rule.onNode(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription, listOf("Puzzle board with ${m.session!!.b.n} tiles"))).fetchSemanticsNode()

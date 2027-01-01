@@ -144,6 +144,17 @@ fun YouScreen(m: AppModel, wide: Boolean) {
             }
         }
         NoteCard {
+            Heading("Backup")
+            Body("Your progress and settings are saved with your phone’s Google backup, and come back when you set up a new phone from it. Nothing is sent anywhere else. You can also copy a code above.", size = 15f)
+        }
+        NoteCard {
+            Heading("Play Games")
+            val list = e.achievements(pl)
+            Body("${list.count { it.done }} of ${list.size} achievements. " + if (m.gamesSignedIn) "Signed in to Google Play Games." else "Not signed in to Google Play Games.", size = 15f)
+            if (m.gamesSignedIn) PillButton("Show in Play Games", small = true) { m.gamesClient?.showAchievements() }
+            if (m.tabOpen(Tab.Shelf)) PillButton("See all awards", small = true) { m.shelfTab = ShelfTab.Awards; m.tab = Tab.Shelf }
+        }
+        NoteCard {
             Heading("Privacy and support")
             BasicText("Privacy", Modifier.heightIn(min = 44.dp).clickable(role = Role.Button) { links.openUri("$SITE/privacy.html") }, style = mad(17f, FontWeight.SemiBold, t.ink))
             BasicText("Support", Modifier.heightIn(min = 44.dp).clickable(role = Role.Button) { links.openUri("$SITE/support.html") }, style = mad(17f, FontWeight.SemiBold, t.ink))

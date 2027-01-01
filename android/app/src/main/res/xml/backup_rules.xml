@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: back up the player's file (progress and settings) with the phone's Google backup. -->
+<full-backup-content>
+    <include domain="file" path="madder.json" />
+</full-backup-content>

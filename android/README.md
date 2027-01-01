@@ -23,8 +23,20 @@ How to play, the one-time tutorial cards, the Casual mode card after level 5 and
 
 Mix is built (corners, shapes, size, play), and the Shelf has its "Mix a board with it" button.
 
-Not built yet:
-calm music, Play Games, reminders, backup and sync, Play Billing.
+Also built: calm music (Off, Soft, Fuller in You; plays while the app is in front), opt-in reminders (a day, three
+days and a week out at six in the evening; Android 13's notification permission is asked for only when the player turns
+them on), the streak line on Today and the win panel, Google Play Games reporting, and Google backup of the save.
+
+Not built yet: Play Billing (gated by Kelvin's word on price and release).
+
+## Things that need setting up outside the code
+
+- **Play Games:** fill in `app/src/main/res/values/games_ids.xml` from the Play Console (project id, and the id for each of
+  the 21 achievements and 3 leaderboards). Achievements with a goal above 1 should be incremental with total steps equal
+  to the goal. Until the project id is filled in, the game never touches Play Games.
+- **Backup:** `res/xml/backup_rules.xml` and `data_extraction_rules.xml` put the save (`madder.json`) in the phone's
+  Google backup. Android restores it when a new phone is set up from that backup.
+- **Signing and the Play Store listing:** not started. Kelvin's word first.
 
 ## Build and test
 
@@ -43,4 +55,6 @@ Android jar from a Google mirror of Maven Central (see `app/build.gradle.kts`).
 
 Nothing here has run on a phone or an emulator (there is none in the build environment). The pictures come from
 Robolectric, which draws with Android's own graphics code but is not a device: real touch feel, spring motion,
-haptics, audio output and fonts on a real screen are all unchecked.
+haptics, audio output (tile sounds and the music), the look on a real screen, and real notifications are all unchecked.
+Play Games has only been tested against a fake client; the real Google library compiles into the app but has never been
+signed in. Whether the app starts cleanly with the blank Play Games project id is also unchecked.

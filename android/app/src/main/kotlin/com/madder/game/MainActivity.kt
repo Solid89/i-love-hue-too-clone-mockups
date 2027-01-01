@@ -18,11 +18,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val client = PlayGamesClient(this)
+        model.gamesClient = client
+        model.games = GamesReporter(this, client, GamesReporter.consoleIds(this))
+        client.start { model.gamesChanged(it) }
         model.askNotifyPermission = { done ->
             onAnswer = done
             if (android.os.Build.VERSION.SDK_INT >= 33) permission.launch(android.Manifest.permission.POST_NOTIFICATIONS) else done(true)
         }
-        lifecycle.addObserver(LifecycleEventObserver { _, ev -> when (ev) { Lifecycle.Event.ON_START -> { model.refreshDay(); model.setForeground(true) }; Lifecycle.Event.ON_STOP -> { model.setForeground(false); model.refreshReminders() }; else -> {} } })
+        lifecycle.addObserver(LifecycleEventObserver { _, ev -> when (ev) { Lifecycle.Event.ON_START -> { model.refreshDay(); model.setForeground(true); model.reportGames() }; Lifecycle.Event.ON_STOP -> { model.setForeground(false); model.refreshReminders() }; else -> {} } })
         setContent { RootScreen(model, withTitle = true) }
     }
 }

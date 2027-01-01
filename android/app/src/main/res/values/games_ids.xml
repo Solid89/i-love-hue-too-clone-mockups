@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google Play Games Services setup. Fill these in from the Play Console (Play Games Services > Setup):
+     the project id, and the id Play Console gives each achievement and leaderboard. Anything left blank is
+     simply not reported, so the game works the same without Play Games.
+     Achievements with a goal above 1 should be created as "incremental" with total steps equal to the goal
+     (the game reports its count); the rest are standard. -->
+<resources>
+    <string name="game_services_project_id" translatable="false"></string>
+    <string name="gp_madder_first" translatable="false"></string>
+    <string name="gp_madder_boards100" translatable="false"></string>
+    <string name="gp_madder_boards500" translatable="false"></string>
+    <string name="gp_madder_path15" translatable="false"></string>
+    <string name="gp_madder_path75" translatable="false"></string>
+    <string name="gp_madder_path150" translatable="false"></string>
+    <string name="gp_madder_path300" translatable="false"></string>
+    <string name="gp_madder_stars10" translatable="false"></string>
+    <string name="gp_madder_stars50" translatable="false"></string>
+    <string name="gp_madder_stars150" translatable="false"></string>
+    <string name="gp_madder_pigments10" translatable="false"></string>
+    <string name="gp_madder_pigments25" translatable="false"></string>
+    <string name="gp_madder_pigments46" translatable="false"></string>
+    <string name="gp_madder_set1" translatable="false"></string>
+    <string name="gp_madder_sets9" translatable="false"></string>
+    <string name="gp_madder_weekend1" translatable="false"></string>
+    <string name="gp_madder_weekend6" translatable="false"></string>
+    <string name="gp_madder_streak3" translatable="false"></string>
+    <string name="gp_madder_streak7" translatable="false"></string>
+    <string name="gp_madder_streak30" translatable="false"></string>
+    <string name="gp_madder_endless25" translatable="false"></string>
+    <string name="gp_madder_lb_stars" translatable="false"></string>
+    <string name="gp_madder_lb_pigments" translatable="false"></string>
+    <string name="gp_madder_lb_endless" translatable="false"></string>
+</resources>

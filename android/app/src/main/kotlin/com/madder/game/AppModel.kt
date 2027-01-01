@@ -140,6 +140,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val l = s.b.labs[s.p[b]][0]
         save(); bump()
         if (r == SwapResult.Solved) {
+            reportGames()
             sound.note(l, 0.026, false, 0.16)
             val star = s.star; val board = s.b
             viewModelScope.launch { delay(800); sound.fanfare(board, star) }
@@ -163,6 +164,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         else sound.note(s.b.labs[s.p[q.to]][0], 0.026, false, 0.16)
         save(); bump(); fly(q)
     }
+
+    // ---- Play Games
+
+    var games: GamesReporter? = null
+    var gamesClient: GamesClient? = null
+    var gamesSignedIn by mutableStateOf(false)
+    /** Tells Play Games about anything that has grown since last time. */
+    fun reportGames() { games?.report(e, pl) }
+    fun gamesChanged(signedIn: Boolean) { gamesSignedIn = signedIn; reportGames() }
 
     // ---- reminders
 
