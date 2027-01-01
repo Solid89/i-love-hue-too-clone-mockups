@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -177,6 +178,26 @@ class ScreenTest {
             rule.waitForIdle()
             assertTrue(m.session?.b?.id?.startsWith("e:") == true, "an open petal starts its board")
         }
+    }
+
+    @Test fun mixerChangesTheBoardAndPlaysIt() {
+        val m = model()
+        m.update { it.open = true }
+        rule.setContent { RootScreen(m) }
+        m.tab = Tab.Mix; rule.waitForIdle(); shot("12-mix")
+        val before = mixId(m.pl.mix)
+        // pick corner 2, then a pigment from the shelf: that corner changes and so does the board
+        m.corner = 1
+        val pick = m.pl.found.keys.map { it.toInt() }.first { it != m.pl.mix.cs[1] }
+        rule.onNodeWithContentDescription(m.e.pigments[pick].n).performScrollTo().performClick(); rule.waitForIdle()
+        assertEquals(pick, m.pl.mix.cs[1])
+        assertTrue(mixId(m.pl.mix) != before)
+        rule.onNodeWithText("Large").performScrollTo().performClick(); rule.waitForIdle()
+        assertEquals(2, m.pl.mix.size)
+        // the same mix is the same board after a reload of the player file
+        assertTrue(mixId(m.pl.mix).endsWith(":2"))
+        rule.onNodeWithText("Shuffle and play").performScrollTo().performClick(); rule.waitForIdle()
+        assertEquals(mixId(m.pl.mix), m.session?.b?.id)
     }
 
     /** Where a tile sits on the screen. The play screen is a column: header, board, side panel; the board is found by search. */

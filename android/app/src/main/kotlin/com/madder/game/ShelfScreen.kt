@@ -91,7 +91,10 @@ private fun PigmentsPart(m: AppModel, wide: Boolean) {
                 Body(foundLine(got, pl.found[at.toString()] ?: "", ev), bold = true)
             }
         }
-        if (!got && ev != null) PillButton("See the event") { m.tab = Tab.Event }
+        if (got && m.tabOpen(Tab.Mix)) PillButton("Mix a board with it", filled = true) {
+            m.update { it.mix = it.mix.copy(cs = it.mix.cs.toMutableList().also { c -> c[m.corner.coerceIn(0, c.size - 1)] = at }) }
+            m.tab = Tab.Mix
+        } else if (!got && ev != null) PillButton("See the event") { m.tab = Tab.Event }
     })
 }
 

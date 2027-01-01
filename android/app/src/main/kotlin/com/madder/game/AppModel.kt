@@ -30,6 +30,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var tab by mutableStateOf(Tab.Path)
     var shelfTab by mutableStateOf(ShelfTab.Pigs)
     /** The pigment picked on the shelf wall, or null to show the newest one found. */
+    /** Which corner of the mixer the next pigment goes to. */
+    var corner by mutableIntStateOf(0)
     var shelfAt by mutableStateOf<Int?>(null)
     var peek by mutableStateOf(false); private set
     var openCount by mutableIntStateOf(0); private set
