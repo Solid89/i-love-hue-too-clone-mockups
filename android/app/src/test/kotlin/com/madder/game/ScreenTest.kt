@@ -341,6 +341,26 @@ class ScreenTest {
         rule.onNodeWithText("day streak. Finish a board today to keep it.").assertExists()
     }
 
+    @Test fun tapModeSwapsTwoTappedTiles() {
+        val m = model()
+        m.update { it.tap = true }
+        rule.setContent { RootScreen(m) }
+        m.open("p:1"); rule.waitForIdle()
+        val e = m.e
+        val s0 = m.session!!
+        val a = (0 until s0.b.n).first { !e.stuck(s0, it) && !e.inPlace(s0.b, s0.p, it) }
+        val b = s0.p.indexOf(a)
+        val before = s0.p.toList()
+        val bounds = androidx.compose.ui.geometry.Size(1f, 1f)
+        val from = tileCenter(m, a, bounds); val to = tileCenter(m, b, bounds)
+        rule.onRoot().performTouchInput { down(from); up() }; rule.waitForIdle()
+        assertEquals(before, m.session!!.p.toList(), "one tap only picks a tile")
+        rule.onRoot().performTouchInput { down(to); up() }; rule.waitForIdle()
+        assertTrue(m.session!!.p.toList() != before, "the second tap swaps")
+        assertEquals(1, m.session!!.m)
+        assertTrue(m.session!!.done, "on level 1 the one swap finishes the board")
+    }
+
     /** Where a tile sits on the screen. The play screen is a column: header, board, side panel; the board is found by search. */
     private fun tileCenter(m: AppModel, i: Int, root: androidx.compose.ui.geometry.Size): Offset {
         val node = rule.onNode(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription, listOf("Puzzle board with ${m.session!!.b.n} tiles"))).fetchSemanticsNode()

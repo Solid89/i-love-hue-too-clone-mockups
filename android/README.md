@@ -9,7 +9,7 @@ player's file. It mirrors the Swift app in `../ios/App`.
 Built and exercised by the tests: the Path (chapters, levels, Start/Continue), playing a board by drag with
 Undo/Place one/Hold to peek buttons, the win panel (finished, star, next board), and the tablet layout.
 
-Written but not yet exercised by any test or device: the outline of the tile a drag will swap with, the spring motion,
+Tap mode (tap two tiles) is tested too. Written but not yet exercised by any test or device: the outline of the tile a drag will swap with, the spring motion,
 the memory look, the lantern, the level 1 tremble (and its outline for people who turned animations off), backgrounds,
 tile and win sounds, haptics, the saved file's reload, and the streak line.
 
